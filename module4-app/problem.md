@@ -1,7 +1,8 @@
 # The problem
 
 ## Who has it
-- A senior business major at Xavier looking for a full-time, entry-level job in Cincinnati, Chicago, Charlotte, Detroit or Charleston
+- Anyone with (or about to finish) a business degree looking for a full-time, entry-level job after college: graduating seniors, recent grads, and career starters
+- Looking in one or more cities (Cincinnati, Chicago, Charlotte, Detroit, Charleston) or for remote work
 - Open to several job titles, not just one (e.g., finance, analyst, researcher)
 
 ## What it costs them

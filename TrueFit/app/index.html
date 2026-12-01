@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TrueFit App</title>
+<meta name="description" content="TrueFit: pick your job titles and locations, see every real entry-level business job that matches, then filter by what you want.">
+<meta name="theme-color" content="#061634">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b2a5b'/%3E%3Cpath d='M24 9c-6.6 0-12 5.2-12 11.7C12 29.4 24 40 24 40s12-10.6 12-19.3C36 14.2 30.6 9 24 9z' fill='%23fff'/%3E%3Cpath d='M18.5 21l4 4 7.5-8' fill='none' stroke='%2316a34a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  /* Same palette and type as the TrueFit website */
+  :root {
+    --navy: #0b2a5b; --navy-2: #133a78; --navy-soft: #e8eef8;
+    --green: #15803d; --green-bright: #16a34a; --green-soft: #e7f6ec;
+    --ink: #0f172a; --muted: #475569; --line: #d7deea;
+    --bg: #ffffff; --bg-alt: #f5f7fb; --warn: #9a3412; --warn-soft: #fff1e6;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg-alt); color: var(--ink); }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+  button, select, input { font: inherit; }
+  :focus-visible { outline: 3px solid var(--green-bright); outline-offset: 2px; border-radius: 8px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* The app is a phone-width column; on a laptop it sits in the middle of the screen. */
+  .app { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); display: flex; flex-direction: column; box-shadow: 0 0 0 1px var(--line); }
+
+  /* Top bar */
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+  .top-row { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px)); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; color: var(--navy); text-decoration: none; }
+  .brand b { color: var(--green); }
+  .top-link { font-size: .9rem; font-weight: 700; color: var(--navy-2); background: none; border: 0; cursor: pointer; padding: 8px 4px; text-decoration: none; white-space: nowrap; }
+  .coach-link { margin-left: auto; background: var(--green-soft); color: var(--green); border-radius: 999px; padding: 7px 12px; }
+  .coach-link[aria-current="page"] { background: var(--green); color: #fff; }
+  @media (max-width: 360px) { .coach-link span { display: none; } }
+
+  /* Job description + resume fit on the detail screen */
+  .desc { margin: 14px 0 4px; font-size: 1rem; line-height: 1.6; }
+  .fitcard { margin-top: 18px; border: 1.5px solid var(--green-bright); background: var(--green-soft); border-radius: var(--radius); padding: 14px 16px; }
+  .fitcard h3 { margin: 0 0 6px; font-size: 1rem; color: var(--green); }
+  .fitcard p { margin: 6px 0 0; font-size: .93rem; }
+  .fitcard.none { border-style: dashed; border-color: var(--line); background: var(--bg-alt); }
+  .fitcard a { color: var(--navy-2); font-weight: 800; }
+  .demo-tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--warn-soft); color: var(--warn); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
+  .words { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .words span { background: #fff; border: 1px solid #bfe3cb; color: #14532d; border-radius: 999px; padding: 2px 9px; font-size: .8rem; font-weight: 700; }
+
+  /* Resume coach */
+  .drop { display: block; border: 2px dashed #b6c2d6; border-radius: var(--radius); padding: 22px 16px; text-align: center; background: var(--bg-alt); cursor: pointer; }
+  .drop:hover, .drop.over { border-color: var(--green-bright); background: var(--green-soft); }
+  .drop strong { display: block; color: var(--navy); font-size: 1.05rem; }
+  .drop small { color: var(--muted); }
+  .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .loaded { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--navy-soft); }
+  .loaded b { color: var(--navy); overflow-wrap: anywhere; }
+  .loaded button { margin-left: auto; background: none; border: 0; color: var(--warn); font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .paste summary { cursor: pointer; font-weight: 700; color: var(--navy-2); margin-top: 10px; }
+  .paste textarea { width: 100%; min-height: 120px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: .9rem; }
+  .err { color: #b91c1c; font-weight: 700; font-size: .9rem; }
+  .bars { display: grid; gap: 10px; margin-top: 4px; }
+  .barrow .lbl { display: flex; justify-content: space-between; font-weight: 700; color: var(--navy); font-size: .93rem; }
+  .barrow .lbl small { color: var(--muted); font-weight: 600; }
+  .barrow .track { height: 8px; border-radius: 4px; background: var(--navy-soft); margin-top: 4px; overflow: hidden; }
+  .barrow .track i { display: block; height: 100%; background: var(--green-bright); border-radius: 4px; }
+  .chat { border: 1.5px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 4px; }
+  .log { max-height: 420px; overflow-y: auto; padding: 12px; display: grid; gap: 10px; background: var(--bg-alt); }
+  .msg { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: .93rem; line-height: 1.5; }
+  .msg.me { justify-self: end; background: var(--navy); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { justify-self: start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg.bot ul { margin: 6px 0 0; padding-left: 18px; }
+  .msg.bot a { color: var(--navy-2); font-weight: 700; }
+  .msg .demo-tag { margin-bottom: 4px; }
+  .ask { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: #fff; }
+  .ask input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 999px; }
+  .ask .btn { min-height: 44px; padding: 10px 16px; flex: none; }
+  .suggest { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 10px 0; background: #fff; }
+  .suggest button { font-size: .82rem; font-weight: 700; border: 1.5px solid var(--line); background: #fff; color: var(--navy); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+  .suggest button:hover { border-color: var(--navy-2); }
+  .notice { font-size: .85rem; color: var(--muted); background: var(--bg-alt); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
+
+  /* Step tabs: always visible while you build the search, so you can see where you are and jump back. */
+  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 16px 12px; list-style: none; margin: 0; }
+  .stepper button { width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: var(--muted); }
+  .stepper i { display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 6px; }
+  .stepper span { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; }
+  .stepper em { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--navy-soft); color: var(--navy); font-size: .72rem; flex: none; }
+  .stepper .done i { background: var(--green-bright); }
+  .stepper .done em { background: var(--green-bright); color: #fff; }
+  .stepper .now i { background: var(--navy); }
+  .stepper .now span { color: var(--navy); }
+  .stepper .now em { background: var(--navy); color: #fff; }
+  .stepper button:disabled { cursor: default; }
+
+  main { flex: 1; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 1.6rem; line-height: 1.2; color: var(--navy); margin: 0 0 6px; letter-spacing: -.01em; }
+  .hint { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+  h2 { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+  h2 small { font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+  /* Checkable rows (job titles, cities) */
+  .rows { display: grid; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; color: var(--ink); font-weight: 600; min-height: 52px; }
+  .row:hover { border-color: var(--navy-2); }
+  .row .box { width: 22px; height: 22px; border: 2px solid #b6c2d6; border-radius: 6px; flex: none; display: grid; place-items: center; background: #fff; }
+  .row.radio .box { border-radius: 50%; }
+  .row[aria-checked="true"] { border-color: var(--green-bright); background: var(--green-soft); }
+  .row[aria-checked="true"] .box { background: var(--green-bright); border-color: var(--green-bright); }
+  .row[aria-checked="true"] .box::after { content: ""; width: 10px; height: 6px; border: 2.5px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+  .row .n { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .row:disabled { cursor: default; opacity: .55; background: var(--bg-alt); }
+
+  /* Chips (the five "what you want" questions) */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 9px 14px; cursor: pointer; font-size: .92rem; font-weight: 600; min-height: 42px; }
+  .chip:hover { border-color: var(--navy-2); }
+  .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip[aria-pressed="true"]::before { content: "✓ "; }
+  .chip:disabled { opacity: .45; cursor: not-allowed; }
+  .chip .cn { font-size: .78rem; font-weight: 700; opacity: .7; margin-left: 2px; }
+  .filters { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 14px 0 6px; background: #fff; }
+  .filters > summary { cursor: pointer; font-weight: 800; color: var(--navy); min-height: 28px; }
+  .filters .fcount { background: var(--green); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: .78rem; margin-left: 6px; }
+
+  /* Must-haves */
+  .field { margin-top: 18px; }
+  .field > label, .field > .label { display: block; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .field select { width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); min-height: 48px; }
+  .field .note { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: var(--bg-alt); border: 1.5px solid var(--line); border-radius: 14px; }
+  .seg button { border: 0; border-radius: 10px; padding: 11px 8px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; min-height: 44px; }
+  .seg button[aria-checked="true"] { background: var(--navy); color: #fff; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; width: 100%; text-align: left; color: var(--ink); min-height: 52px; }
+  .switch strong { display: block; color: var(--navy); }
+  .switch small { display: block; color: var(--muted); font-size: .83rem; }
+  .switch .knob { width: 46px; height: 28px; border-radius: 14px; background: #c8d1df; position: relative; flex: none; transition: background .15s; }
+  .switch .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+  .switch[aria-checked="true"] .knob { background: var(--green-bright); }
+  .switch[aria-checked="true"] .knob::after { transform: translateX(18px); }
+  .stack { display: grid; gap: 8px; }
+
+  /* Bottom action bar: Back on the left, the next step on the right, and a live count of matching jobs. */
+  .bar { position: sticky; bottom: 0; z-index: 20; background: rgba(255,255,255,.97); backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .bar .live { font-size: .85rem; color: var(--muted); margin: 0 0 8px; text-align: center; min-height: 1.3em; }
+  .bar .live b { color: var(--navy); }
+  .bar .btns { display: flex; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 13px 20px; font-weight: 800; cursor: pointer; text-decoration: none; min-height: 50px; font-size: 1rem; }
+  .btn-green { background: var(--green); color: #fff; flex: 1; }
+  .btn-green:hover { background: #166534; }
+  .btn-green:disabled { background: #b8c4b9; cursor: not-allowed; }
+  .btn-ghost { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .btn-ghost:hover { background: var(--navy-soft); }
+  .btn-full { width: 100%; }
+
+  /* Results */
+  .summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+  .summary li { background: var(--navy-soft); color: var(--navy); border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 700; }
+  .edit { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 16px; background: none; border: 0; padding: 4px 0; color: var(--navy-2); font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .job { display: block; width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; color: var(--ink); position: relative; }
+  .job:hover { border-color: var(--navy-2); box-shadow: 0 8px 22px rgba(11,42,91,.08); }
+  .job .rank { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 800; }
+  .job .jt { display: block; font-weight: 800; color: var(--navy); padding-right: 40px; line-height: 1.3; }
+  .job .jc { display: block; color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: .78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--navy-soft); color: var(--navy); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .why { display: block; margin-top: 10px; background: var(--green-soft); color: #14532d; border-radius: 10px; padding: 8px 10px; font-size: .88rem; }
+  .why b { color: var(--green); }
+  .more { display: block; margin-top: 8px; font-size: .85rem; font-weight: 800; color: var(--navy-2); }
+  .empty { text-align: center; padding: 28px 8px; }
+  .empty p { color: var(--muted); }
+  .empty .stack { max-width: 320px; margin: 18px auto 0; }
+
+  /* Job detail */
+  .back { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px 0; margin: 0 0 12px; color: var(--navy-2); font-weight: 800; cursor: pointer; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 6px; }
+  .fact { background: var(--bg-alt); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .fact dt { font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fact dd { margin: 2px 0 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .fact dd::first-letter { text-transform: uppercase; }
+  .fact.wide { grid-column: 1 / -1; }
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--green-soft); }
+  .checks li::before { content: "✓"; font-weight: 800; color: var(--green); }
+  .checks li.no { background: var(--bg-alt); color: var(--muted); }
+  .checks li.no::before { content: "–"; color: var(--muted); }
+  .apply-note { font-size: .85rem; color: var(--muted); text-align: center; margin: 8px 0 0; }
+  .foot { text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 24px; }
+  .foot a { color: var(--navy-2); }
+
+  /* ================= Bold look (Dec 2026 refresh) ================= */
+  :root { --deep: #061634; --neon: #22c55e; --cyan: #22d3ee; --grad: linear-gradient(135deg, #22c55e 0%, #10b981 45%, #0ea5e9 100%); }
+  body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  html, body { background: radial-gradient(1200px 700px at 10% -10%, #1d4ed8 0%, transparent 55%), radial-gradient(900px 600px at 110% 20%, #059669 0%, transparent 50%), var(--deep); background-attachment: fixed; }
+  @media (min-width: 600px) { .app { margin: 28px auto; min-height: calc(100vh - 56px); border-radius: 28px; overflow: clip; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); } }
+  .foot { color: #a9b8d6; } .foot a { color: #7dd3fc; }
+  .top { background: linear-gradient(135deg, #0b2a5b, #061634 70%); border-bottom: 0; color: #fff; }
+  .brand { color: #fff; } .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand svg { filter: drop-shadow(0 0 10px rgba(34,197,94,.55)); }
+  .top-link { color: #cfe0ff; }
+  .coach-link { background: rgba(34,197,94,.16); color: #86efac; box-shadow: inset 0 0 0 1px rgba(134,239,172,.35); }
+  .coach-link[aria-current="page"] { background: var(--grad); color: #fff; }
+  .stepper button { color: #9fb2d6; }
+  .stepper i { background: rgba(255,255,255,.14); }
+  .stepper .done i, .stepper .now i { background: var(--grad); box-shadow: 0 0 12px rgba(34,197,94,.6); }
+  .stepper em { background: rgba(255,255,255,.14); color: #fff; }
+  .stepper .done em, .stepper .now em { background: var(--grad); }
+  .stepper .now span { color: #fff; }
+  h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -.025em; }
+  h2 { color: #64748b; }
+  .hero { position: relative; overflow: hidden; margin: -20px -16px 18px; padding: 26px 20px 22px; color: #fff; background: radial-gradient(500px 220px at 100% 0%, rgba(34,211,238,.35), transparent 60%), radial-gradient(420px 260px at 0% 100%, rgba(34,197,94,.4), transparent 60%), linear-gradient(135deg, #0b2a5b, #071d44); }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(to bottom, #000, transparent); pointer-events: none; }
+  .hero .eyebrow { font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #86efac; margin: 0 0 6px; }
+  .hero h1 { color: #fff; font-size: 2.05rem; margin: 0 0 8px; }
+  .hero h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin: 0; color: #cfe0ff; font-size: .98rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+  .stats div { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 8px 12px; backdrop-filter: blur(6px); }
+  .stats b { display: block; font-size: 1.25rem; line-height: 1.1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stats small { display: block; color: #cfe0ff; font-size: .72rem; font-weight: 700; line-height: 1.25; }
+  .grp-ico { font-size: 1rem; margin-right: 4px; }
+  .row { border-radius: 14px; transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .row:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11,42,91,.08); }
+  .row[aria-checked="true"] { background: linear-gradient(135deg, #ecfdf3, #e0f7fa); border-color: transparent; box-shadow: 0 0 0 2px #22c55e, 0 10px 24px rgba(34,197,94,.18); }
+  .row[aria-checked="true"] .box { background: var(--grad); border-color: transparent; animation: pop .25s ease-out; }
+  .row .ico { font-size: 1.2rem; flex: none; }
+  .chip { transition: transform .12s, box-shadow .15s; }
+  .chip[aria-pressed="true"] { background: var(--grad); border-color: transparent; box-shadow: 0 6px 16px rgba(16,185,129,.35); animation: pop .22s ease-out; }
+  .btn { transition: transform .12s, box-shadow .15s, filter .15s; }
+  .btn-green { background: var(--grad); box-shadow: 0 10px 24px rgba(16,185,129,.35); }
+  .btn-green:hover { background: var(--grad); filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-green:disabled { background: #c3cbd6; box-shadow: none; }
+  .bar { box-shadow: 0 -10px 30px rgba(11,42,91,.08); }
+  .bar .live b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.05rem; }
+  .bigcount { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 10px; }
+  .bigcount b { font-size: 3.2rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bigcount span { color: var(--navy); font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+  .filters { border: 0; background: linear-gradient(135deg, #f0f9ff, #f0fdf4); box-shadow: inset 0 0 0 1.5px #cdeee0; border-radius: 18px; }
+  .filters > summary::before { content: "⚡ "; }
+  .job { border-radius: 18px; border-color: #e3e9f3; transition: transform .15s, box-shadow .2s; overflow: hidden; padding-left: 20px; }
+  .job::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--k, var(--grad)); }
+  .job:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(11,42,91,.12); }
+  .job .rank { background: var(--grad); box-shadow: 0 4px 12px rgba(16,185,129,.4); }
+  .why { background: linear-gradient(135deg, #ecfdf3, #ecfeff); }
+  .jobs li { animation: rise .45s ease-out both; }
+  .jobs li:nth-child(2) { animation-delay: .05s } .jobs li:nth-child(3) { animation-delay: .1s } .jobs li:nth-child(4) { animation-delay: .15s } .jobs li:nth-child(5) { animation-delay: .2s } .jobs li:nth-child(n+6) { animation-delay: .25s }
+  main.enter > * { animation: rise .4s ease-out both; }
+  .fitcard { border: 0; background: linear-gradient(135deg, #ecfdf3, #ecfeff); box-shadow: inset 0 0 0 1.5px #86efac; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <a class="brand" href="#titles" aria-label="TrueFit, start a new search">
+        <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b2a5b"/><path d="M24 9c-6.6 0-12 5.2-12 11.7C12 29.4 24 40 24 40s12-10.6 12-19.3C36 14.2 30.6 9 24 9z" fill="#fff"/><path d="M18.5 21l4 4 7.5-8" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>True<b>Fit</b></span>
+      </a>
+      <a class="top-link coach-link" href="#coach" id="coach-link"><span aria-hidden="true">📄</span> Resume coach</a>
+      <button class="top-link" id="start-over" type="button">Start over</button>
+    </div>
+    <ol class="stepper" id="stepper" aria-label="Search steps"></ol>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <div class="bar" id="bar">
+    <p class="live" id="live" aria-live="polite"></p>
+    <div class="btns" id="btns"></div>
+  </div>
+</div>
+<p class="foot">A student project at Xavier University. Jobs are real listings collected by hand from LinkedIn and TeamWork Online. <a href="../website/">About TrueFit</a></p>
+
+<script src="listings.js"></script>
+<script>
+(function () {
+  'use strict';
+  const L = window.LISTINGS || [];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- what the app asks (solution.md) ----------
+  const TITLE_GROUPS = [
+    ['Finance & analysis', ['Financial analyst', 'Business/data analyst', 'Research analyst', 'Credit analyst']],
+    ['Marketing', ['Marketing coordinator/associate', 'Digital marketing']],
+    ['Operations', ['Operations analyst', 'Supply chain analyst']],
+    ['Sales', ['Sales/business development', 'Account representative']],
+    ['Events', ['Event coordinator/associate', 'Events marketing', 'Brand activation/experiential', 'Corporate travel/incentive trips', 'Fundraising/special events']],
+  ];
+  const CITIES = [['Cincinnati', 'Cincinnati, OH'], ['Chicago', 'Chicago, IL'], ['Charlotte', 'Charlotte, NC'], ['Detroit', 'Detroit, MI'], ['Charleston', 'Charleston, SC'], ['Remote', 'Remote (US)']];
+  const SALARIES = [[0, 'Any salary'], [40000, '$40,000 or more'], [45000, '$45,000 or more'], [50000, '$50,000 or more'], [55000, '$55,000 or more'], [60000, '$60,000 or more'], [70000, '$70,000 or more']];
+  const NP = 'No preference';
+  const GROUP_ICON = { 'Finance & analysis': '📈', 'Marketing': '📣', 'Operations': '⚙️', 'Sales': '🤝', 'Events': '🎉' };
+  const KIND_COLOR = { 'numbers/analysis': '#2563eb', 'people/clients': '#f59e0b', 'creative/marketing': '#db2777', research: '#7c3aed', operations: '#0891b2', 'events/experiences': '#16a34a' };
+  // Each answer, and how a listing's tags or words show it matches.
+  const QUESTIONS = [
+    { key: 'kind', q: 'Kind of work', opts: [
+      ['Numbers/analysis', (l) => l.kind === 'numbers/analysis'], ['People/clients', (l) => l.kind === 'people/clients'],
+      ['Creative/marketing', (l) => l.kind === 'creative/marketing'], ['Research', (l) => l.kind === 'research'],
+      ['Operations', (l) => l.kind === 'operations'], ['Events/experiences', (l) => l.kind === 'events/experiences' || /event|activation|sponsorship|fundrais|travel/i.test(l.title)]] },
+    { key: 'size', q: 'Company size', opts: [
+      ['Small (under 100)', (l) => l.size === 'small'], ['Mid (100–1,000)', (l) => l.size === 'mid'], ['Large (1,000+)', (l) => l.size === 'large']] },
+    { key: 'industry', q: 'Industry', opts: [
+      ['Banking/finance', (l) => l.industry === 'banking/finance'], ['Healthcare', (l) => l.industry === 'healthcare'], ['Consumer goods', (l) => l.industry === 'consumer goods'],
+      ['Tech', (l) => l.industry === 'tech'], ['Consulting', (l) => l.industry === 'consulting'], ['Nonprofit', (l) => l.industry === 'nonprofit'], ['Sports', (l) => l.industry === 'sports']] },
+    { key: 'culture', q: 'Culture', opts: [
+      ['Collaborative', (l) => /collaborat|team/i.test(l.culture)], ['Independent', (l) => /independen|autonom|self-starter/i.test(l.culture)],
+      ['Fast-paced', (l) => /fast[- ]paced|fast-growing/i.test(l.culture)], ['Structured', (l) => /structured|training|mentor|rotation|program/i.test(l.culture + ' ' + l.title)]] },
+    { key: 'benefits', q: 'Benefits', opts: [
+      ['Health insurance', (l) => /health|medical/i.test(l.benefits)], ['401(k) match', (l) => /401|retirement|ira|pension/i.test(l.benefits)],
+      ['Tuition help', (l) => /tuition/i.test(l.benefits)], ['Paid time off', (l) => /pto|time off|vacation|holiday/i.test(l.benefits)],
+      ['Training program', (l) => /training|mentor|rotation|program|cohort/i.test(l.benefits + ' ' + l.culture + ' ' + l.title)]] },
+  ];
+
+  // ---------- the search, kept for this browser tab only (no accounts, nothing saved to a server) ----------
+  const blank = () => ({ titles: [], cities: [], fullTime: true, salary: 0, maxExp: 1, want: { kind: [], size: [], industry: [], culture: [], benefits: [] } });
+  let S = blank();
+  try { const saved = JSON.parse(sessionStorage.getItem('truefit-search')); if (saved && saved.want && Array.isArray(saved.cities)) S = Object.assign(blank(), saved); } catch (e) {}
+  const save = () => { try { sessionStorage.setItem('truefit-search', JSON.stringify(S)); } catch (e) {} };
+  const inCities = (l) => !S.cities.length || S.cities.includes(l.city);
+  const cityText = () => S.cities.length ? S.cities.join(', ') : 'all locations';
+
+  // ---------- matching ----------
+  function passesMustHaves(l, ignoreTitles) {
+    if (!ignoreTitles && !l.titles.some((t) => S.titles.includes(t))) return false;
+    if (!inCities(l)) return false;
+    if (S.fullTime && l.partTime) return false;
+    if (S.salary && l.salaryMin !== null && l.salaryMin < S.salary) return false;   // no salary listed: kept, and marked
+    if (l.expMin !== null && l.expMin > S.maxExp) return false;                        // no experience listed: kept, and marked
+    return true;
+  }
+  function wantMatches(l) {
+    const hits = [], misses = [];
+    QUESTIONS.forEach((Q) => (S.want[Q.key] || []).forEach((ans) => {
+      if (ans === NP) return;
+      const o = Q.opts.find((x) => x[0] === ans);
+      (o && o[1] && o[1](l) ? hits : misses).push({ q: Q, ans });
+    }));
+    return { hits, misses };
+  }
+  function score(l) {
+    const { hits } = wantMatches(l);
+    let s = 0;
+    hits.forEach((h) => { s += h.q.key === 'kind' ? 3 : h.q.key === 'industry' ? 2 : 1; });
+    if (l.expMin !== null) s += 1;          // a stated experience level you're ready for beats a blank one
+    if (l.salaryMin !== null) s += 0.5;     // so does a stated salary
+    return s;
+  }
+  // Filters on the results page: within one category any pick counts (OR); across categories each one must match (AND).
+  function passesFilters(l, skipKey) {
+    return QUESTIONS.every((Q) => {
+      const picks = (S.want[Q.key] || []).filter((a) => a !== NP);
+      if (Q.key === skipKey || !picks.length) return true;
+      return picks.some((a) => { const o = Q.opts.find((x) => x[0] === a); return o && o[1] && o[1](l); });
+    });
+  }
+  const filterCount = () => QUESTIONS.reduce((n, Q) => n + (S.want[Q.key] || []).filter((a) => a !== NP).length, 0);
+  const baseResults = () => L.filter((l) => passesMustHaves(l));
+  function results() {
+    return baseResults().filter((l) => passesFilters(l)).map((l) => ({ l, s: score(l) }))
+      .sort((a, b) => b.s - a.s || (b.l.salaryMin || 0) - (a.l.salaryMin || 0)).map((x) => x.l);
+  }
+  // "0-1" is a range, not "none": only listings that really ask for no experience say so.
+  function expLabel(l) {
+    if (l.expMin === null) return 'Experience not stated';
+    const t = l.exp.replace(/\s*\(.*$/, '').replace(/\s*preferred$/i, '').trim();
+    if (/\(or (a )?(bachelor|degree)|or degree\)/i.test(l.exp)) return t.replace(/-/g, '–') + ' yrs or a degree';
+    if (l.expSoft) return 'Experience preferred, not required';
+    if (/^<\s*1/.test(t)) return 'Under 1 yr';
+    if (/^less than/i.test(t)) return 'Less than ' + t.replace(/^less than\s*/i, '') + ' yrs';
+    if (/^(0|not required|0 required)$/i.test(t) || /^0 \(stated: none\)/i.test(l.exp)) return 'No experience required';
+    return t.replace(/-/g, '–') + (t === '1' ? ' yr' : ' yrs');
+  }
+  const salLabel = (l) => l.salaryMin === null ? 'Salary not stated' : l.salary.replace(/\s*\(.*$/, '').replace(/;.*$/, '');
+  function whyLine(l) {
+    const bits = [];
+    const t = l.titles.find((x) => S.titles.includes(x)); if (t) bits.push(t.toLowerCase());
+    wantMatches(l).hits.slice(0, 3).forEach((h) => bits.push(h.ans.toLowerCase()));
+    if (l.expMin !== null) { const e = expLabel(l); bits.push(/^no |^experience/i.test(e) ? e.toLowerCase() : 'asks for ' + e); }
+    return bits.join(', ');
+  }
+
+  // ---------- screens ----------
+  const main = document.getElementById('main'), stepper = document.getElementById('stepper'), live = document.getElementById('live'), btns = document.getElementById('btns');
+  const STEPS = [['titles', 'Job titles'], ['must', 'Where + must-haves'], ['results', 'Your jobs']];
+  const titleCount = (t) => L.filter((l) => l.titles.includes(t) && inCities(l)).length;
+  const ready = { titles: () => S.titles.length > 0, must: () => S.cities.length > 0, results: () => true };
+
+  function drawStepper(route) {
+    const i = STEPS.findIndex((s) => s[0] === route);
+    stepper.hidden = i < 0;
+    stepper.innerHTML = STEPS.map(([r, name], k) => {
+      const can = k === 0 || STEPS.slice(0, k).every((s) => ready[s[0]]());
+      const cls = k === i ? 'now' : k < i || (i < 0) ? 'done' : '';
+      return `<li><button type="button" class="${cls}" data-go="${r}" ${can ? '' : 'disabled'} ${k === i ? 'aria-current="step"' : ''}><i></i><span><em>${k < i ? '✓' : k + 1}</em>${name}</span></button></li>`;
+    }).join('');
+  }
+  function drawBar(back, next) {
+    btns.innerHTML = (back ? `<button type="button" class="btn btn-ghost" data-go="${back[0]}">${back[1]}</button>` : '') +
+      (next ? `<button type="button" class="btn btn-green" data-go="${next[0]}" ${next[2] === false ? 'disabled' : ''}>${next[1]}</button>` : '');
+    document.getElementById('bar').hidden = !back && !next;
+  }
+  function liveCount() {
+    if (!S.titles.length) { live.textContent = 'Pick at least one job title to start.'; return; }
+    const n = L.filter((l) => passesMustHaves(l)).length;
+    live.innerHTML = `<b>${n} job${n === 1 ? '' : 's'}</b> match so far${S.cities.length ? ' in ' + esc(cityText()) : ' across all locations'}`;
+  }
+
+  const screens = {
+    titles() {
+      const fakeOut = L.filter((l) => l.expMin !== null && l.expMin > 1).length;
+      main.innerHTML = `<div class="hero"><p class="eyebrow">Entry-level business jobs</p><h1>Find your <span>true fit.</span></h1><p>Real jobs, hand-picked. Fake "entry-level" jobs filtered out.</p>
+          <div class="stats"><div><b>${L.length}</b><small>real jobs</small></div><div><b>${CITIES.length}</b><small>cities + remote</small></div><div><b>${fakeOut}</b><small>fake entry-level caught</small></div></div></div>` +
+        '<h1 style="font-size:1.35rem">What jobs are you open to?</h1><p class="hint">Pick as many as you like. TrueFit searches them all at once.</p>' +
+        TITLE_GROUPS.map(([g, list]) => `<h2><span class="grp-ico" aria-hidden="true">${GROUP_ICON[g]}</span>${esc(g)}</h2><div class="rows" role="group" aria-label="${esc(g)}">` + list.map((t) => {
+          const n = titleCount(t), on = S.titles.includes(t);
+          return `<button type="button" class="row" role="checkbox" aria-checked="${on}" data-title="${esc(t)}" ${n || on ? '' : 'disabled'}><span class="box"></span><span>${esc(t)}</span><span class="n">${n ? n + ' listing' + (n === 1 ? '' : 's') : 'None collected yet'}</span></button>`;
+        }).join('') + '</div>').join('');
+      drawBar(null, ['must', S.titles.length ? `Next: where to look` : 'Pick a job title to continue', ready.titles()]);
+    },
+    must() {
+      main.innerHTML = '<h1>Where do you want to work?</h1><p class="hint">Pick as many places as you like. Jobs that miss your must-haves are left out.</p>' +
+        '<h2>Locations <small>· pick any</small></h2><div class="rows" role="group" aria-label="Locations">' + CITIES.map(([c, label]) => {
+          const n = L.filter((l) => l.city === c && l.titles.some((t) => S.titles.includes(t))).length;
+          return `<button type="button" class="row" role="checkbox" aria-checked="${S.cities.includes(c)}" data-city="${c}"><span class="box"></span><span class="ico" aria-hidden="true">${c === 'Remote' ? '🌎' : '📍'}</span><span>${label}</span><span class="n">${n ? n + ' for your titles' : 'None for your titles yet'}</span></button>`;
+        }).join('') + '</div>' +
+        '<h2>Work</h2><div class="stack">' +
+          `<button type="button" class="switch" role="switch" aria-checked="${S.fullTime}" data-toggle="fullTime"><span><strong>Full time</strong><small>Leaves out listings that say part time</small></span><span class="knob"></span></button></div>` +
+        `<div class="field"><label for="salary">Minimum salary</label><select id="salary">${SALARIES.map(([v, t]) => `<option value="${v}" ${S.salary === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` +
+          '<p class="note">Many listings don\'t show a salary. Those stay in your results, marked "Salary not stated."</p></div>' +
+        '<div class="field"><span class="label" id="exp-l">Most experience a job can ask for</span><div class="seg" role="radiogroup" aria-labelledby="exp-l">' +
+          [[0, 'None'], [1, 'Up to 1 year']].map(([v, t]) => `<button type="button" role="radio" aria-checked="${S.maxExp === v}" data-exp="${v}">${t}</button>`).join('') + '</div>' +
+          '<p class="note">"Entry-level" jobs that ask for more are left out. Jobs that don\'t say stay in, marked "Experience not stated."</p></div>';
+      drawBar(['titles', 'Back'], ['results', S.cities.length ? 'Show my jobs' : 'Pick a location to continue', ready.must()]);
+    },
+    results() {
+      const base = baseResults(), R = results(), nf = filterCount();
+      const picks = [...S.cities, ...S.titles, S.maxExp ? 'Up to 1 yr experience' : 'No experience', S.salary ? '$' + (S.salary / 1000) + 'k+' : null].filter(Boolean);
+      // Each filter chip shows how many jobs you'd see with it on, so no tap leads to an empty list by surprise.
+      const chipN = (Q, a) => base.filter((l) => passesFilters(l, Q.key)).filter((l) => { const o = Q.opts.find((x) => x[0] === a); return o[1](l); }).length;
+      const filters = `<details class="filters"${nf ? ' open' : ''}><summary>Filter by what you want${nf ? ` <span class="fcount">${nf} on</span>` : ''}</summary>
+        <p class="hint" style="margin:8px 0 0">Optional. Tap any that matter to you. Jobs must match at least one pick in each group you use.</p>` +
+        QUESTIONS.map((Q) => `<h2>${esc(Q.q)}</h2><div class="chips" role="group" aria-label="${esc(Q.q)}">` +
+          Q.opts.map(([a]) => { const on = (S.want[Q.key] || []).includes(a), n = chipN(Q, a);
+            return `<button type="button" class="chip" aria-pressed="${on}" data-q="${Q.key}" data-a="${esc(a)}" ${n || on ? '' : 'disabled'}>${esc(a)} <span class="cn">${n}</span></button>`; }).join('') + '</div>').join('') +
+        (nf ? '<button type="button" class="edit" data-clear="1" style="margin-top:12px">✕ Clear all filters</button>' : '') + '</details>';
+      main.innerHTML = `<h1>Your jobs</h1>` + (base.length ? `<div class="bigcount"><b>${nf ? R.length : base.length}</b><span>${nf ? `of ${base.length} jobs match<br>your filters` : `real entry-level jobs<br>in ${esc(cityText())}`}</span></div>` : '') + `<p class="hint">${base.length ? (nf ? 'Best fit first.' : 'Use the filters to narrow them down.') + ' Tap a job for details.' : ''}</p>` +
+        `<ul class="summary" aria-label="Your search">${picks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><button type="button" class="edit" data-go="titles">✎ Edit search</button>` +
+        (base.length ? filters : '') +
+        (R.length ? '<ol class="jobs">' + R.map((l, i) => `<li><button type="button" class="job" data-job="${l.id}" style="--k:${KIND_COLOR[l.kind] || '#16a34a'}">
+            <span class="rank" aria-label="Job ${i + 1}">${i + 1}</span>
+            <span class="jt">${esc(l.title)}</span><span class="jc">${esc(l.company)} · ${esc(l.place)}</span>
+            <span class="tags"><span class="tag${l.salaryMin === null ? ' warn' : ''}">${esc(salLabel(l))}</span><span class="tag${l.expMin === null ? ' warn' : ''}">${esc(expLabel(l))}</span></span>
+            <span class="why"><b>Why it fits:</b> ${esc(whyLine(l))}</span><span class="more">See details →</span></button></li>`).join('') + '</ol>'
+        : base.length ? `<div class="empty"><p>No jobs match all of these filters.</p><button type="button" class="btn btn-green btn-full" data-clear="1">Clear filters</button></div>`
+        : `<div class="empty"><h2 style="font-size:1rem;text-transform:none;letter-spacing:0;color:var(--navy)">No jobs match all of your must-haves yet</h2>
+            <p>Try adding more job titles or locations, raising the experience to "Up to 1 year," or lowering the minimum salary.</p>
+            <div class="stack"><button type="button" class="btn btn-green btn-full" data-go="titles">Add job titles</button><button type="button" class="btn btn-ghost btn-full" data-go="must">Change locations or must-haves</button></div></div>`);
+      drawBar(null, null);
+    },
+    job(id) {
+      const l = L.find((x) => x.id === +id);
+      if (!l) return go('results');
+      const { hits, misses } = wantMatches(l);
+      const must = [
+        [l.titles.filter((t) => S.titles.includes(t)).join(', ') || 'One of your job titles', true],
+        [l.place, true],
+        [l.expMin === null ? 'Experience: not stated in the posting' : 'Experience: ' + expLabel(l).toLowerCase() + ' (you said ' + (S.maxExp ? 'up to 1 year' : 'none') + ')', l.expMin !== null],
+        [l.salaryMin === null ? 'Salary: not stated in the posting' : S.salary ? 'Salary: meets your $' + (S.salary / 1000) + 'k minimum' : 'Salary: listed', l.salaryMin !== null],
+      ];
+      main.innerHTML = `<button type="button" class="back" data-go="results">← Back to your jobs</button>
+        <h1>${esc(l.title)}</h1><p class="hint">${esc(l.company)} · ${esc(l.place)} · found on ${esc(l.source)}</p>
+        <h2>About the job</h2>
+        ${l.description ? `<p class="desc">${esc(l.description)}</p><p class="hint" style="margin:4px 0 0;font-size:.82rem">Summarized from the posting. Read the full posting before you apply.</p>`
+          : `<p class="desc" style="color:var(--muted)">We couldn't open this posting to summarize it. The full description is on ${esc(l.source)}.</p>`}
+        ${fitCard(l)}
+        <dl class="facts">
+          <div class="fact"><dt>Salary</dt><dd>${esc(l.salary || 'Not stated')}</dd></div>
+          <div class="fact"><dt>Experience</dt><dd>${esc(l.exp || 'Not stated')}</dd></div>
+          <div class="fact"><dt>Kind of work</dt><dd>${esc(l.kind)}</dd></div>
+          <div class="fact"><dt>Industry</dt><dd>${esc(l.industry)}</dd></div>
+          <div class="fact"><dt>Company size</dt><dd>${esc(l.size === 'unknown' ? 'Not stated' : l.size)}</dd></div>
+          <div class="fact"><dt>Posted</dt><dd>${esc(l.posted || 'Not stated')}</dd></div>
+          <div class="fact wide"><dt>Culture</dt><dd>${esc(l.culture || 'Not stated')}</dd></div>
+          <div class="fact wide"><dt>Benefits</dt><dd>${esc(l.benefits || 'Not stated')}</dd></div>
+          ${l.notes ? `<div class="fact wide"><dt>Note</dt><dd>${esc(l.notes)}</dd></div>` : ''}
+        </dl>
+        <h2>Your must-haves</h2><ul class="checks">${must.map(([t, ok]) => `<li class="${ok ? '' : 'no'}">${esc(t)}</li>`).join('')}</ul>
+        ${hits.length || misses.length ? `<h2>Your filters</h2><ul class="checks">${hits.map((h) => `<li>${esc(h.q.q)}: ${esc(h.ans)}</li>`).join('')}${misses.map((h) => `<li class="no">${esc(h.q.q)}: ${esc(h.ans)} (not a match or not stated)</li>`).join('')}</ul>` : ''}
+        <div style="margin-top:22px"><a class="btn btn-green btn-full" href="${esc(l.url)}" target="_blank" rel="noopener">Apply on original site ↗<span class="sr-only"> (opens ${esc(l.source)} in a new tab)</span></a>
+        <p class="apply-note">Opens the listing on ${esc(l.source)}. You apply there.</p></div>`;
+      drawBar(null, null);
+    },
+  };
+
+  // ---------- resume coach (DEMO MODE: no real AI; see solution.md screen 6) ----------
+  // The resume is read here in the browser and kept only in memory. Nothing is uploaded anywhere.
+  let RES = null;                         // { name, text, a: analysis }
+  let CHAT = [];                          // [{ me: bool, html }]
+  let coachErr = '', coachBusy = false;
+  const LIBS = {
+    pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+    docx: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+  };
+  const loaded = {};
+  const loadScript = (src) => loaded[src] || (loaded[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load the file reader. Check your internet connection, or paste your resume text instead.')); document.head.appendChild(s); }));
+  async function readResume(file) {
+    const n = file.name.toLowerCase();
+    if (n.endsWith('.txt')) return file.text();
+    if (n.endsWith('.pdf')) {
+      await loadScript(LIBS.pdf); window.pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
+      const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      let t = ''; for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); t += c.items.map((x) => x.str).join(' ') + '\n'; }
+      return t;
+    }
+    if (n.endsWith('.docx')) { await loadScript(LIBS.docx); return (await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value; }
+    if (n.endsWith('.doc')) throw new Error('Older .doc files can\'t be read. Save it as .docx or PDF, or paste the text below.');
+    throw new Error('Use a PDF, Word (.docx) or text (.txt) file, or paste the text below.');
+  }
+
+  // Resume words that point to each kind of work and industry (the same tags every listing has).
+  const KIND_WORDS = {
+    'numbers/analysis': ['excel', 'financ\\w*', 'accounting', 'accountant', 'analy[sz]\\w*', 'model(?:ing|s)?', 'data', 'statistic\\w*', 'sql', 'tableau', 'power bi', 'budget\\w*', 'forecast\\w*', 'valuation', 'quantitative', 'economics', 'reconcil\\w*'],
+    'people/clients': ['sales', 'customer\\w*', 'clients?', 'retail', 'cashier', 'server', 'recruit\\w*', 'relationships?', 'negotiat\\w*', 'guest\\w*', 'front desk', 'tour guide', 'ambassador', 'member services'],
+    'creative/marketing': ['marketing', 'social media', 'instagram', 'tiktok', 'content', 'brand\\w*', 'design\\w*', 'canva', 'adobe', 'photoshop', 'campaigns?', 'copywriting', 'communications', 'seo', 'newsletter'],
+    research: ['research\\w*', 'surveys?', 'literature review', 'interviews', 'thesis', 'insights?', 'market research', 'focus groups?'],
+    operations: ['operations', 'logistics', 'supply chain', 'inventory', 'scheduling', 'process improvement', 'project management', 'procurement', 'warehouse', 'coordinat\\w*'],
+    'events/experiences': ['events?', 'event planning', 'conference', 'tournament', 'fundrais\\w*', 'gala', 'festival', 'game day', 'philanthrop\\w*', 'sponsorships?', 'travel'],
+  };
+  const IND_WORDS = {
+    'banking/finance': ['bank\\w*', 'investment\\w*', 'credit union', 'wealth', 'insurance', 'finance club', 'portfolio', 'fintech'],
+    healthcare: ['hospital', 'health\\w*', 'medical', 'clinic\\w*', 'pharma\\w*', 'patients?'],
+    'consumer goods': ['retail', 'consumer', 'cpg', 'food', 'beverage', 'grocery', 'merchandis\\w*'],
+    tech: ['software', 'tech\\w*', 'saas', 'python', 'coding', 'app development', 'it support'],
+    consulting: ['consult\\w*', 'case competition', 'advisory'],
+    nonprofit: ['nonprofit', 'non-profit', 'volunteer\\w*', 'charity', 'foundation', 'community service', 'philanthrop\\w*'],
+    sports: ['athlet\\w*', 'sports?', 'varsity', 'intramural', 'ticketing', 'stadium', 'coach\\w*'],
+  };
+  const KIND_TITLES = {
+    'numbers/analysis': ['Financial analyst', 'Business/data analyst', 'Credit analyst'], 'people/clients': ['Sales/business development', 'Account representative'],
+    'creative/marketing': ['Marketing coordinator/associate', 'Digital marketing', 'Events marketing'], research: ['Research analyst', 'Business/data analyst'],
+    operations: ['Operations analyst', 'Supply chain analyst'], 'events/experiences': ['Event coordinator/associate', 'Brand activation/experiential', 'Fundraising/special events', 'Corporate travel/incentive trips'],
+  };
+  const KIND_ANSWER = { 'numbers/analysis': 'Numbers/analysis', 'people/clients': 'People/clients', 'creative/marketing': 'Creative/marketing', research: 'Research', operations: 'Operations', 'events/experiences': 'Events/experiences' };
+  const IND_ANSWER = { 'banking/finance': 'Banking/finance', healthcare: 'Healthcare', 'consumer goods': 'Consumer goods', tech: 'Tech', consulting: 'Consulting', nonprofit: 'Nonprofit', sports: 'Sports' };
+  function tally(text, dict) {
+    return Object.entries(dict).map(([k, words]) => {
+      const found = new Map(); let n = 0;
+      words.forEach((w) => { const m = text.match(new RegExp('\\b' + w + '\\b', 'gi')); if (m) { n += m.length; m.forEach((x) => found.set(x.toLowerCase(), 1)); } });
+      return { k, n, found: [...found.keys()].slice(0, 6) };
+    }).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  }
+  function analyze(text) {
+    const kinds = tally(text, KIND_WORDS), industries = tally(text, IND_WORDS);
+    const titles = [...new Set(kinds.slice(0, 2).flatMap((k) => KIND_TITLES[k.k]))].filter((t) => L.some((l) => l.titles.includes(t)));
+    return { kinds, industries, titles, words: text.split(/\s+/).filter(Boolean).length };
+  }
+  const STOP = new Set('about above after again against their there these those which while would could should other where being through during before under between within without because including include includes using ability skills strong work working team teams years experience support supports will with from into this that your role roles position company candidate candidates required preferred plus across ensure provide provides help helps'.split(' '));
+  function sharedWords(l) {
+    if (!RES) return [];
+    const rt = RES.text.toLowerCase(), seen = new Set();
+    (l.title + ' ' + (l.description || '')).toLowerCase().match(/[a-z][a-z&]{4,}/g)?.forEach((w) => { if (!STOP.has(w) && new RegExp('\\b' + w + '\\b').test(rt)) seen.add(w); });
+    return [...seen].slice(0, 8);
+  }
+  function resumeScore(l) {
+    const a = RES.a; let s = 0;
+    a.kinds.forEach((k, i) => { if (k.k === l.kind) s += Math.max(1, 4 - i); });
+    if (/event|activation|sponsorship|fundrais|travel/i.test(l.title)) { const ev = a.kinds.find((k) => k.k === 'events/experiences'); if (ev) s += 2; }
+    a.industries.forEach((k, i) => { if (k.k === l.industry) s += Math.max(1, 3 - i); });
+    s += sharedWords(l).length * 0.5;
+    if (l.expMin !== null && l.expMin <= 1) s += 0.5;
+    return s;
+  }
+  const topJobs = (n) => L.filter((l) => inCities(l)).map((l) => ({ l, s: resumeScore(l) })).sort((x, y) => y.s - x.s).slice(0, n).map((x) => x.l);
+
+  function fitCard(l) {
+    if (!RES) return `<div class="fitcard none"><h3 style="color:var(--navy)">How do you fit this job?</h3><p><a href="#coach">Upload your resume</a> and TrueFit will point out what in it lines up with this job.</p></div>`;
+    const k = RES.a.kinds.find((x) => x.k === l.kind), ind = RES.a.industries.find((x) => x.k === l.industry), shared = sharedWords(l);
+    const lines = [];
+    if (k) lines.push(`This is <b>${esc(l.kind)}</b> work, and your resume shows it: <i>${esc(k.found.join(', '))}</i>.`);
+    if (ind) lines.push(`It's in <b>${esc(l.industry)}</b>, which your resume touches on (<i>${esc(ind.found.join(', '))}</i>).`);
+    if (l.expMin !== null && l.expMin <= 1) lines.push('It asks for ' + (l.expMin === 0 ? 'no prior experience' : 'about a year, and internships often count') + ', so a new graduate can apply.');
+    if (!lines.length && !shared.length) lines.push(`Your resume doesn't use many words tied to ${esc(l.kind)} work. If you've done this kind of work in a class, club or job, say so on your resume in those words.`);
+    return `<div class="fitcard"><h3>How your resume fits <span class="demo-tag">Demo</span></h3>${lines.map((x) => `<p>${x}</p>`).join('')}` +
+      (shared.length ? `<p>Words in both your resume and this job:</p><div class="words">${shared.map((w) => `<span>${esc(w)}</span>`).join('')}</div>` : '') + '</div>';
+  }
+
+  // Demo chat: answers are written in advance and filled in from the resume analysis and the listings. Not a real AI.
+  const SUGGEST = ['Which jobs fit my resume best?', 'What industry should I look at?', 'How can I make my resume stronger?', 'How do I stand out without experience?', 'What do these jobs pay?'];
+  function answer(q) {
+    const t = q.toLowerCase(), a = RES && RES.a;
+    const need = '<p>Upload your resume above first, and I\'ll answer using what\'s in it.</p>';
+    if (/interview|network|cover letter|linkedin profile|referral/.test(t)) return '<p>TrueFit doesn\'t cover interview prep, networking or cover letters. Your school\'s career center is a good place for those.</p>';
+    if (/industr|field|sector/.test(t)) {
+      if (!a) return need;
+      if (!a.industries.length) return '<p>Your resume doesn\'t name a clear industry yet. That\'s common for students, and it means you can pick freely. Clubs, internships and class projects in an industry help show interest in it.</p>';
+      return '<p>Your resume leans toward:</p><ul>' + a.industries.slice(0, 3).map((x) => `<li><b>${esc(IND_ANSWER[x.k])}</b>, from words like <i>${esc(x.found.join(', '))}</i> (${TrueCount(x.k)} listing${TrueCount(x.k) === 1 ? '' : 's'})</li>`).join('') + '</ul><p>You can pick these under "Industry" in the filters on your results page.</p>';
+    }
+    if (/salary|\bpay|money|earn|how much/.test(t) && !/resume|stronger|improve/.test(t)) {
+      const pool = L.filter((l) => l.salaryMin !== null && inCities(l) && (!a || a.titles.some((x) => l.titles.includes(x))));
+      if (!pool.length) return '<p>None of the matching listings show a salary, so I can\'t give a range yet.</p>';
+      const v = pool.map((l) => l.salaryMin).sort((x, y) => x - y), mid = v[Math.floor(v.length / 2)];
+      return `<p>Of ${pool.length} listing${pool.length === 1 ? '' : 's'}${a ? ' for the job titles your resume points to' : ''}${S.cities.length ? ' in ' + esc(cityText()) : ''} that show pay, starting pay runs from <b>$${v[0].toLocaleString()}</b> to <b>$${v[v.length - 1].toLocaleString()}</b>, with a middle of about <b>$${mid.toLocaleString()}</b> a year.</p><p>Most listings don't show pay at all, so treat this as a rough guide.</p>`;
+    }
+    if (/stronger|improve|better|add|fix|missing|change|edit|resume tip/.test(t)) {
+      if (!a) return need;
+      const tips = [];
+      if ((RES.text.match(/\d+%|\$\s?\d|\b\d{2,}\b/g) || []).length < 3) tips.push('Add numbers that show results, like "grew followers 40%" or "managed a $2,000 budget." Your resume has very few.');
+      if (!/excel/i.test(RES.text) && a.kinds[0] && a.kinds[0].k === 'numbers/analysis') tips.push('Analyst jobs almost always ask for Excel, and your resume doesn\'t say it. List it if you know it.');
+      if (!/skills/i.test(RES.text)) tips.push('Add a short Skills section so tools like Excel or Canva are easy to spot.');
+      if (!/intern/i.test(RES.text)) tips.push('No internship is listed. Class projects, club roles and part-time jobs count, so describe them like work experience.');
+      if (a.words > 700) tips.push(`Your resume is about ${a.words} words. One page (roughly 400–600 words) is standard for new graduates.`);
+      if (!tips.length) tips.push('It already has numbers, a skills section and real experience. Tailor the top few bullets to each job title you apply for.');
+      return '<p>A few things I noticed:</p><ul>' + tips.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul><p>TrueFit only gives advice; it doesn\'t rewrite your resume.</p>';
+    }
+    if (/stand out|no experience|without experience|entry|internship|new grad|first job/.test(t)) {
+      return '<p>Entry-level employers mostly look for proof you can learn and follow through:</p><ul><li>Treat class projects, club leadership and part-time jobs as experience, with what you did and what changed.</li><li>Use the same words the job posting uses, so your resume matches what they\'re scanning for.</li><li>Apply to jobs asking for 0–1 years. TrueFit\'s experience filter already leaves out the ones asking for more.</li></ul>' + (a && a.kinds[0] ? `<p>Your strongest area looks like <b>${esc(a.kinds[0].k)}</b> work, so lead with those bullets.</p>` : '');
+    }
+    if (/city|cincinnati|chicago|charlotte|detroit|charleston|move|live|where/.test(t)) {
+      const pool = (l) => !a || a.titles.some((x) => l.titles.includes(x));
+      return '<p>Listings' + (a ? ' for the job titles your resume points to' : '') + ', by location:</p><ul>' + CITIES.map(([c, label]) => `<li>${label}: <b>${L.filter((l) => l.city === c && pool(l)).length}</b></li>`).join('') + '</ul><p>Pick one or more locations on the "Where" step.</p>';
+    }
+    if (/fit|match|which job|what job|role|title|best|good at|suited|career/.test(t)) {
+      if (!a) return need;
+      if (!a.kinds.length) return '<p>I couldn\'t find many job-related words in your resume. Try uploading a different version, or paste the text.</p>';
+      const jobs = topJobs(3);
+      return `<p>Your resume points most to <b>${esc(a.kinds[0].k)}</b> work (<i>${esc(a.kinds[0].found.join(', '))}</i>)${a.kinds[1] ? `, then <b>${esc(a.kinds[1].k)}</b>` : ''}. Job titles to try: <b>${esc(a.titles.join(', '))}</b>.</p><p>Closest listings${S.cities.length ? ' in ' + esc(cityText()) : ''}:</p><ul>` +
+        jobs.map((l) => `<li><a href="#job/${l.id}">${esc(l.title)}</a>, ${esc(l.company)}</li>`).join('') + '</ul>';
+    }
+    return '<p>In demo mode I can answer a few kinds of questions: which jobs or industries fit your resume, how to make it stronger, how to stand out without experience, what jobs pay, and which cities have the most listings. Try one of the buttons above.</p>';
+  }
+  function TrueCount(ind) { return L.filter((l) => l.industry === ind).length; }
+
+  screens.coach = function () {
+    const a = RES && RES.a, max = a && a.kinds[0] ? a.kinds[0].n : 1;
+    main.innerHTML = '<h1>Resume coach</h1><p class="hint">Upload your resume to see which jobs and industries it points to, then ask questions about it.</p>' +
+      '<p class="notice"><span class="demo-tag">Demo mode</span> This is not a real AI yet. Fit results come from matching words in your resume to TrueFit\'s listings, and chat answers are written in advance. Your resume stays on this device and is never uploaded.</p>' +
+      (RES ? `<div class="loaded"><span aria-hidden="true">📄</span><span><b>${esc(RES.name)}</b><br><small>${a.words} words read</small></span><button type="button" data-res="clear">Remove</button></div>`
+        : `<label class="drop" id="drop"><input type="file" id="resume-file" accept=".pdf,.docx,.txt"><strong>${coachBusy ? 'Reading your resume…' : 'Upload your resume'}</strong><small>PDF, Word (.docx) or text file. Tap to choose, or drag it here.</small></label>
+           <details class="paste"><summary>Or paste your resume text</summary><textarea id="resume-text" placeholder="Paste your resume here"></textarea><button type="button" class="btn btn-ghost" data-res="paste" style="margin-top:8px">Use this text</button></details>`) +
+      (coachErr ? `<p class="err" role="alert">${esc(coachErr)}</p>` : '') +
+      (a ? `<h2>What your resume points to <span class="demo-tag">Demo</span></h2>` +
+        (a.kinds.length ? `<div class="bars">${a.kinds.slice(0, 4).map((k) => `<div class="barrow"><div class="lbl"><span>${esc(KIND_ANSWER[k.k])}</span><small>${esc(k.found.slice(0, 4).join(', '))}</small></div><div class="track"><i style="width:${Math.round(k.n / max * 100)}%"></i></div></div>`).join('')}</div>` : '<p class="hint">Not many job-related words found yet.</p>') +
+        (a.industries.length ? `<p class="hint" style="margin-top:12px">Industries it touches: <b>${a.industries.slice(0, 3).map((x) => esc(IND_ANSWER[x.k])).join(', ')}</b></p>` : '') +
+        (a.titles.length ? `<p style="margin:12px 0 6px;font-weight:700;color:var(--navy)">Job titles to try: ${esc(a.titles.join(', '))}</p><button type="button" class="btn btn-green btn-full" data-res="use">Search these job titles</button>` : '')
+        : '') +
+      '<h2>Ask the resume coach <span class="demo-tag">Demo</span></h2><div class="chat"><div class="log" id="log" aria-live="polite">' +
+        (CHAT.length ? CHAT.map((m) => `<div class="msg ${m.me ? 'me' : 'bot'}">${m.me ? '' : '<span class="demo-tag">Demo answer</span>'}${m.html}</div>`).join('')
+          : '<div class="msg bot"><span class="demo-tag">Demo answer</span><p style="margin:0">Hi! Ask me about your resume, which jobs fit you, or what to work on. Tap a question below to start.</p></div>') +
+      '</div><div class="suggest">' + SUGGEST.map((s) => `<button type="button" data-say="${esc(s)}">${esc(s)}</button>`).join('') + '</div>' +
+      '<form class="ask" id="ask"><label class="sr-only" for="ask-in">Your question</label><input id="ask-in" autocomplete="off" placeholder="Ask about your resume or career"><button class="btn btn-green" type="submit">Send</button></form></div>';
+    const log = document.getElementById('log'); log.scrollTop = log.scrollHeight;
+    drawBar(null, null);
+  };
+  async function takeResume(name, getText) {
+    coachErr = ''; coachBusy = true; screens.coach();
+    try {
+      const text = (await getText()).replace(/\s+\n/g, '\n').trim();
+      if (text.split(/\s+/).length < 30) throw new Error('That file didn\'t have much readable text. If it\'s a scanned image, paste the text instead.');
+      RES = { name, text, a: analyze(text) };
+    } catch (e) { coachErr = e.message || 'Something went wrong reading that file.'; }
+    coachBusy = false; screens.coach();
+  }
+  function say(q) {
+    if (!q.trim()) return;
+    CHAT.push({ me: true, html: esc(q) }, { me: false, html: answer(q) });
+    screens.coach(); const inp = document.getElementById('ask-in'); if (inp) inp.focus();
+  }
+  document.addEventListener('change', (e) => { if (e.target.id === 'resume-file' && e.target.files[0]) { const f = e.target.files[0]; takeResume(f.name, () => readResume(f)); } });
+  document.addEventListener('submit', (e) => { if (e.target.id === 'ask') { e.preventDefault(); say(document.getElementById('ask-in').value); } });
+  ['dragover', 'dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => {
+    const d = e.target.closest && e.target.closest('#drop'); if (!d) return;
+    e.preventDefault(); d.classList.toggle('over', ev === 'dragover');
+    if (ev === 'drop' && e.dataTransfer.files[0]) { const f = e.dataTransfer.files[0]; takeResume(f.name, () => readResume(f)); }
+  }));
+
+  // ---------- navigation: each screen has its own address, so the phone's back button works ----------
+  function go(route) { location.hash = route; }
+  function render() {
+    let [route, arg] = location.hash.replace(/^#/, '').split('/');
+    if (route === 'want') route = 'results';    // old link: "what you want" is now filters on the results page
+    if (!screens[route]) route = 'titles';
+    // never land on a step whose earlier steps aren't done yet
+    if (route === 'coach' || (route === 'job' && arg)) { /* open any time */ }
+    else if (route !== 'titles' && !ready.titles()) route = 'titles';
+    else if (['results', 'job'].includes(route) && !ready.must()) route = 'must';
+    if (location.hash.replace(/^#/, '').split('/')[0] !== route) { history.replaceState(null, '', '#' + route); }
+    main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
+    screens[route](arg);
+    drawStepper(route);
+    if (['titles', 'must'].includes(route)) liveCount(); else live.textContent = '';
+    document.getElementById('start-over').hidden = route === 'coach' || (route === 'titles' && !S.titles.length);
+    document.getElementById('coach-link').setAttribute('aria-current', route === 'coach' ? 'page' : 'false');
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
+  // Redraw in place after a tap (no scroll jump), keeping keyboard focus on the same control.
+  function refresh(sel) {
+    const y = window.scrollY, route = location.hash.replace(/^#/, '').split('/')[0] || 'titles';
+    screens[route](); drawStepper(route); if (['titles', 'must'].includes(route)) liveCount(); save();
+    window.scrollTo(0, y);
+    if (sel) { const el = main.querySelector(sel); if (el) el.focus(); }
+  }
+  const cssq = (s) => s.replace(/["\\]/g, '\\$&');
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button, a');
+    if (!b || b.disabled) return;
+    if (b.dataset.go) { save(); go(b.dataset.go); return; }
+    if (b.dataset.title) { const t = b.dataset.title; S.titles = S.titles.includes(t) ? S.titles.filter((x) => x !== t) : [...S.titles, t]; return refresh(`[data-title="${cssq(t)}"]`); }
+    if (b.dataset.city) { const c = b.dataset.city; S.cities = S.cities.includes(c) ? S.cities.filter((x) => x !== c) : [...S.cities, c]; return refresh(`[data-city="${c}"]`); }
+    if (b.dataset.clear) { S.want = blank().want; return refresh('.filters summary'); }
+    if (b.dataset.toggle) { S[b.dataset.toggle] = !S[b.dataset.toggle]; return refresh(`[data-toggle="${b.dataset.toggle}"]`); }
+    if (b.dataset.exp) { S.maxExp = +b.dataset.exp; return refresh(`[data-exp="${b.dataset.exp}"]`); }
+    if (b.dataset.q) {
+      const k = b.dataset.q, a = b.dataset.a; let list = S.want[k] || [];
+      if (list.includes(a)) list = list.filter((x) => x !== a);
+      else list = a === NP ? [NP] : [...list.filter((x) => x !== NP), a];   // "No preference" clears the others, and the others clear it
+      S.want[k] = list; return refresh(`[data-q="${k}"][data-a="${cssq(a)}"]`);
+    }
+    if (b.dataset.job) { save(); go('job/' + b.dataset.job); return; }
+    if (b.dataset.say) { say(b.dataset.say); return; }
+    if (b.dataset.res === 'clear') { RES = null; CHAT = []; coachErr = ''; screens.coach(); return; }
+    if (b.dataset.res === 'paste') { const t = document.getElementById('resume-text').value; takeResume('Pasted resume', async () => t); return; }
+    if (b.dataset.res === 'use') {
+      S.titles = RES.a.titles.slice();
+      S.want.kind = RES.a.kinds.slice(0, 2).map((k) => KIND_ANSWER[k.k]);
+      S.want.industry = RES.a.industries.slice(0, 2).map((k) => IND_ANSWER[k.k]);
+      save(); go(S.cities.length ? 'results' : 'must');
+    }
+  });
+  document.addEventListener('change', (e) => { if (e.target.id === 'salary') { S.salary = +e.target.value; refresh('#salary'); } });
+  document.getElementById('start-over').addEventListener('click', () => { S = blank(); save(); location.hash === '#titles' ? render() : go('titles'); });
+  window.addEventListener('hashchange', render);
+  render();
+})();
+</script>
+</body>
+</html>

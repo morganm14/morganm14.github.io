@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TrueFit</title>
-<meta name="description" content="TrueFit: a phone-friendly job search that shows business seniors a short list of entry-level jobs that really fit.">
+<meta name="description" content="TrueFit: a phone-friendly job search that shows new business grads every real entry-level job that fits, then lets them filter by what they want.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b2a5b'/%3E%3Cpath d='M24 9c-6.6 0-12 5.2-12 11.7C12 29.4 24 40 24 40s12-10.6 12-19.3C36 14.2 30.6 9 24 9z' fill='%23fff'/%3E%3Cpath d='M18.5 21l4 4 7.5-8' fill='none' stroke='%2316a34a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -163,6 +165,8 @@
   .app-body .hint { color: var(--muted); font-size: .8rem; margin: 0 0 12px; }
   .app-body .grp { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .m-filters { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 4px 0 10px; }
+  .m-filters > summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--navy); }
   .chip { font: inherit; font-size: .8rem; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
   .chip[aria-pressed="true"]::before { content: "✓ "; }
@@ -229,6 +233,59 @@
   footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
   footer .brand { color: #fff; font-size: 1.1rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ================= Bold look (Dec 2026 refresh) ================= */
+  :root { --deep: #061634; --grad: linear-gradient(135deg, #22c55e 0%, #10b981 45%, #0ea5e9 100%); }
+  body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  h1, h2 { font-weight: 800; letter-spacing: -.03em; }
+  .gtext, .hero h1 .accent, .brand span b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header.site { position: sticky; top: 0; z-index: 50; background: rgba(6,22,52,.94); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid rgba(255,255,255,.08); }
+  header.site .brand { color: #fff; }
+  header.site .brand svg { filter: drop-shadow(0 0 12px rgba(34,197,94,.6)); }
+  header.site .nav ul a { color: #dbe7ff; }
+  header.site .nav ul a:hover { background: rgba(255,255,255,.1); color: #fff; }
+  header.site .menu-btn { color: #fff; border-color: rgba(255,255,255,.3); }
+  @media (max-width: 860px) { header.site .nav ul { background: #061634; border-color: rgba(255,255,255,.1); } }
+  .btn-green { background: var(--grad); box-shadow: 0 12px 30px rgba(16,185,129,.4); }
+  .btn-green:hover { background: var(--grad); filter: brightness(1.07); transform: translateY(-2px); }
+  .hero { position: relative; overflow: hidden; color: #fff; padding: 84px 0 96px;
+    background: radial-gradient(900px 520px at 0% 0%, rgba(29,78,216,.75), transparent 60%), radial-gradient(800px 520px at 100% 30%, rgba(5,150,105,.6), transparent 60%), radial-gradient(700px 400px at 50% 120%, rgba(14,165,233,.45), transparent 60%), var(--deep); }
+  .hero::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); pointer-events: none; }
+  .hero::after { content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -180px; border-radius: 50%; background: var(--grad); filter: blur(90px); opacity: .35; animation: drift 14s ease-in-out infinite alternate; pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero h1 { color: #fff; font-size: clamp(2.5rem, 6vw, 4.3rem); line-height: 1.04; }
+  .hero .eyebrow { color: #86efac; display: inline-block; background: rgba(34,197,94,.12); border: 1px solid rgba(134,239,172,.3); padding: 5px 12px; border-radius: 999px; }
+  .hero .lead { color: #cfe0ff; }
+  .hero .btn-ghost { color: #fff; border-color: rgba(255,255,255,.45); }
+  .hero .btn-ghost:hover { background: rgba(255,255,255,.1); }
+  .hero .pills li { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #e6efff; backdrop-filter: blur(6px); }
+  .hero .reel-frame { box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12), 0 0 60px rgba(34,197,94,.25); }
+  .hero .reel-chapters span, .hero .reel-chapters small { color: #a9bbdc; }
+  .hero .reel-chapters [aria-current="true"] span, .hero .reel-chapters [aria-current="true"] small, .hero .reel-chapters button:hover span { color: #fff; }
+  .hero .reel-chapters i { background: rgba(255,255,255,.15); }
+  .hero .reel-chapters b { background: var(--grad); }
+  .hero .ba.before { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.25); color: #a9bbdc; }
+  .hero .ba.after { background: rgba(34,197,94,.12); border: 1px solid rgba(134,239,172,.4); box-shadow: 0 0 40px rgba(34,197,94,.2); }
+  .hero .ba.after .num { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .goal-note { color: #8fa3c7; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 22px 0 0; max-width: 560px; }
+  .hero-stats div b { display: block; font-size: 1.7rem; font-weight: 800; line-height: 1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-stats div span { font-size: .82rem; color: #a9bbdc; font-weight: 600; }
+  .card, .stat, .city-panel, .step-btn { border-radius: 20px; transition: transform .2s, box-shadow .25s, border-color .2s; }
+  .card:hover, .stat:hover { transform: translateY(-4px); box-shadow: 0 22px 44px rgba(11,42,91,.14); }
+  .card .icon { background: linear-gradient(135deg, #dcfce7, #e0f2fe); }
+  .stat .big { background: linear-gradient(135deg, #0b2a5b, #0ea5e9); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 2.8rem; }
+  .stat[aria-expanded="true"] { border-color: #22c55e; box-shadow: 0 0 0 2px #22c55e, 0 22px 44px rgba(16,185,129,.18); }
+  .step-btn[aria-selected="true"] { background: linear-gradient(135deg, #ecfdf3, #e0f2fe); border-color: transparent; box-shadow: 0 0 0 2px #22c55e; }
+  .step-btn[aria-selected="true"] .step-num { background: var(--grad); }
+  .phone { background: linear-gradient(160deg, #0b2a5b, #020b1f); box-shadow: 0 40px 80px rgba(11,42,91,.35), 0 0 0 1px rgba(255,255,255,.1), 0 0 70px rgba(34,197,94,.2); }
+  .city-tab[aria-selected="true"] { background: var(--grad); border-color: transparent; box-shadow: 0 8px 20px rgba(16,185,129,.35); }
+  .final { position: relative; overflow: hidden; background: radial-gradient(700px 400px at 20% 0%, rgba(29,78,216,.7), transparent 60%), radial-gradient(700px 400px at 90% 100%, rgba(5,150,105,.65), transparent 60%), var(--deep); }
+  .final h2 { font-size: clamp(2rem, 5vw, 3.2rem); }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(-120px,80px) scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -263,16 +320,17 @@
   <section class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow">For business seniors</p>
+        <p class="eyebrow">For new business grads</p>
         <h1>Your city. Your fit. <span class="accent">An easier job search.</span></h1>
-        <p class="lead">Tell TrueFit where you want to live and what you want to do. Get a short list of real entry-level business jobs that fit you, not hundreds of random listings you're not interested in or qualified for.</p>
+        <p class="lead">Pick the jobs you're open to and the places you'd live, or go remote. See every real entry-level business job that fits, then filter by what you want. No more hundreds of random listings you're not interested in or qualified for.</p>
         <div class="cta">
-          <a class="btn btn-green" href="#how">Try the walkthrough →</a>
-          <a class="btn btn-ghost" href="#cities">Explore the cities</a>
+          <a class="btn btn-green" href="../app/">Open the app →</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
         </div>
         <ul class="pills" aria-label="Cities covered">
-          <li>Cincinnati</li><li>Chicago</li><li>Charlotte</li><li>Detroit</li><li>Charleston</li>
+          <li>Cincinnati</li><li>Chicago</li><li>Charlotte</li><li>Detroit</li><li>Charleston</li><li>Remote</li>
         </ul>
+        <div class="hero-stats" aria-label="TrueFit by the numbers"><div><b>110</b><span>real listings, hand-picked</span></div><div><b>5 + remote</b><span>cities, search any mix</span></div><div><b>0–1 yr</b><span>max experience. Fake entry-level out.</span></div></div>
       </div>
       <div>
         <figure class="reel" aria-labelledby="reel-cap">
@@ -299,10 +357,10 @@
           <div class="arrow" aria-hidden="true">→</div>
           <div class="ba after">
             <div class="num">20–25</div>
-            <div class="lbl">jobs that really fit, best match first</div>
+            <div class="lbl">jobs that really fit, filtered your way</div>
           </div>
         </div>
-        <p class="goal-note">These are TrueFit's target numbers. Senior survey results will test them.</p>
+        <p class="goal-note">These are TrueFit's target numbers. Survey results will test them.</p>
       </div>
     </div>
   </section>
@@ -312,7 +370,7 @@
     <div class="wrap">
       <p class="eyebrow">The problem</p>
       <h2>Too many listings. Not enough real fits.</h2>
-      <p class="lead">A senior business major looking for a full-time, entry-level job searches LinkedIn, Handshake, Indeed and Glassdoor one by one, typing the same filters into each. It still isn't enough.</p>
+      <p class="lead">A new business grad looking for a full-time, entry-level job searches LinkedIn, Handshake, Indeed and Glassdoor one by one, typing the same filters into each. It still isn't enough.</p>
       <div class="grid-3" style="margin-top:28px">
         <div class="card">
           <div class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b2a5b" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg></div>
@@ -385,14 +443,13 @@
     <div class="wrap demo">
       <div>
         <p class="eyebrow">How it works</p>
-        <h2>Five quick screens, one short list</h2>
+        <h2>Pick your jobs and places. See every match.</h2>
         <p class="lead">Pick a step, or tap through the phone yourself. Use the buttons to choose options just like in the app.</p>
         <ol class="steps" role="tablist" aria-label="App screens">
           <li><button class="step-btn" role="tab" aria-selected="true" data-step="0" aria-controls="app-screen"><span class="step-num">1</span><span><strong>Job titles</strong><small>Pick as many business job titles as you want, across finance, marketing, operations, sales and events.</small></span></button></li>
-          <li><button class="step-btn" role="tab" aria-selected="false" data-step="1" aria-controls="app-screen"><span class="step-num">2</span><span><strong>Must-haves</strong><small>City, in person, full time, minimum salary and max experience required (0–1 year).</small></span></button></li>
-          <li><button class="step-btn" role="tab" aria-selected="false" data-step="2" aria-controls="app-screen"><span class="step-num">3</span><span><strong>What you want</strong><small>5 quick questions: kind of work, company size, industry, culture and benefits.</small></span></button></li>
-          <li><button class="step-btn" role="tab" aria-selected="false" data-step="3" aria-controls="app-screen"><span class="step-num">4</span><span><strong>Results</strong><small>Up to 25 jobs, best fit first, each with a short "why it fits" line.</small></span></button></li>
-          <li><button class="step-btn" role="tab" aria-selected="false" data-step="4" aria-controls="app-screen"><span class="step-num">5</span><span><strong>Job detail</strong><small>See the full details and which of your picks it matches, then apply on the original site.</small></span></button></li>
+          <li><button class="step-btn" role="tab" aria-selected="false" data-step="1" aria-controls="app-screen"><span class="step-num">2</span><span><strong>Where + must-haves</strong><small>Pick one or more places (Cincinnati, Chicago, Charlotte, Detroit, Charleston or Remote), plus full time, minimum salary and max experience (0–1 year).</small></span></button></li>
+          <li><button class="step-btn" role="tab" aria-selected="false" data-step="2" aria-controls="app-screen"><span class="step-num">3</span><span><strong>Your jobs</strong><small>See every entry-level match right away. Optional filters narrow it down: kind of work, company size, industry, culture and benefits.</small></span></button></li>
+          <li><button class="step-btn" role="tab" aria-selected="false" data-step="3" aria-controls="app-screen"><span class="step-num">4</span><span><strong>Job detail</strong><small>See a short summary of the job and which of your picks it matches, then apply on the original site.</small></span></button></li>
         </ol>
       </div>
       <div class="phone-col">
@@ -402,9 +459,9 @@
             <div class="app-bar">
               <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0b2a5b"/><path d="M24 9c-6.6 0-12 5.2-12 11.7C12 29.4 24 40 24 40s12-10.6 12-19.3C36 14.2 30.6 9 24 9z" fill="#fff"/><path d="M18.5 21l4 4 7.5-8" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span class="t">TrueFit</span>
-              <span class="s" id="step-label">Step 1 of 5</span>
+              <span class="s" id="step-label">Step 1 of 4</span>
             </div>
-            <div class="progress" aria-hidden="true"><i id="progress" style="width:20%"></i></div>
+            <div class="progress" aria-hidden="true"><i id="progress" style="width:25%"></i></div>
             <div class="app-body" id="app-body"></div>
             <div class="app-foot" id="app-foot"></div>
           </div>
@@ -418,7 +475,7 @@
   <section id="cities" class="alt">
     <div class="wrap">
       <p class="eyebrow">Where it works</p>
-      <h2>Five cities, 91 hand-picked listings</h2>
+      <h2>Five cities + remote, 110 hand-picked listings</h2>
       <p class="lead">Every listing was collected by hand from LinkedIn and TeamWork Online and tagged by salary, experience, kind of work, company size, industry, culture and benefits. Pick a city to see a sample.</p>
       <div class="city-tabs" role="tablist" aria-label="Cities" id="city-tabs"></div>
       <div class="city-panel" role="tabpanel" id="city-panel" aria-live="polite">
@@ -442,10 +499,11 @@
           <h3>TrueFit does</h3>
           <ul class="yes">
             <li>Search several job titles at once</li>
-            <li>Filter by city, in person, full time, salary and experience</li>
-            <li>Match jobs to the kind of work, company and culture you want</li>
+            <li>Search several cities, or remote jobs, at once</li>
+            <li>Show every entry-level match, then let you filter by the kind of work, company and culture you want</li>
             <li>Explain why each job fits you</li>
             <li>Link you straight to the original posting to apply</li>
+            <li>Read your resume (optional) and point out which jobs and industries it fits</li>
             <li>Work on your phone</li>
           </ul>
         </div>
@@ -471,11 +529,11 @@
       <div style="margin-top:24px">
         <details>
           <summary>Who is TrueFit for?</summary>
-          <p>Senior business majors looking for a full-time, in-person, entry-level job in Cincinnati, Chicago, Charlotte, Detroit or Charleston. It's built for people who are open to more than one job title.</p>
+          <p>Anyone with (or finishing) a business degree looking for a full-time, entry-level job after college: graduating seniors, recent grads and career starters. Search Cincinnati, Chicago, Charlotte, Detroit, Charleston and remote jobs, as many at once as you like. It's built for people who are open to more than one job title.</p>
         </details>
         <details>
           <summary>Where do the jobs come from?</summary>
-          <p>Real listings collected by hand from LinkedIn and TeamWork Online: 91 so far, about 18 per city, including event-focused jobs. Job sites don't let outside apps pull listings automatically, so each one was gathered and tagged by hand.</p>
+          <p>Real listings collected by hand from LinkedIn and TeamWork Online: 110 so far, about 20 per city plus 7 remote jobs, including event-focused jobs. Job sites don't let outside apps pull listings automatically, so each one was gathered and tagged by hand.</p>
         </details>
         <details>
           <summary>How does it filter out fake "entry-level" jobs?</summary>
@@ -484,6 +542,10 @@
         <details>
           <summary>What job titles can I search?</summary>
           <p>Finance &amp; analysis (financial, business/data, research and credit analyst), marketing (coordinator/associate, digital), operations (operations and supply chain analyst), sales (business development, account representative) and events (event coordinator, events marketing, brand activation, corporate travel and fundraising/special events).</p>
+        </details>
+        <details>
+          <summary>What does the resume coach do?</summary>
+          <p>Upload your resume (PDF, Word or text) and TrueFit points out the kinds of work and industries it fits, the resume words behind each, and job titles to try. You can also ask it questions. Your resume is read only in your browser and never sent anywhere. It doesn't write or rewrite your resume. For now it runs in demo mode: matches come from resume words, and chat answers are written in advance.</p>
         </details>
         <details>
           <summary>Do I need an account?</summary>
@@ -500,8 +562,8 @@
   <section class="final">
     <div class="wrap">
       <h2>Start with where you want to live.</h2>
-      <p>Pick your city, tell TrueFit what you want to do and see the short list of jobs that fit you.</p>
-      <a class="btn btn-green" href="#how">Find my jobs →</a>
+      <p>Pick your job titles and places, see every entry-level job that fits, then narrow it down to what you want.</p>
+      <a class="btn btn-green" href="../app/">Find my jobs →</a>
     </div>
   </section>
 </main>
@@ -590,15 +652,15 @@
   };
   const questions = {
     'Kind of work': ['Numbers/analysis', 'People/clients', 'Creative/marketing', 'Research', 'Operations', 'Events/experiences'],
-    'Company size': ['Small (under 100)', 'Mid (100–1,000)', 'Large (1,000+)', 'No preference'],
-    'Industry': ['Banking/finance', 'Healthcare', 'Consumer goods', 'Tech', 'Consulting', 'Nonprofit', 'Sports', 'No preference'],
-    'Culture': ['Collaborative', 'Independent', 'Fast-paced', 'Structured', 'No preference'],
+    'Company size': ['Small (under 100)', 'Mid (100–1,000)', 'Large (1,000+)'],
+    'Industry': ['Banking/finance', 'Healthcare', 'Consumer goods', 'Tech', 'Consulting', 'Nonprofit', 'Sports'],
+    'Culture': ['Collaborative', 'Independent', 'Fast-paced', 'Structured'],
     'Benefits': ['Health insurance', '401(k) match', 'Tuition help', 'Paid time off', 'Training program']
   };
   const state = {
     titles: new Set(['Financial analyst', 'Business/data analyst']),
-    city: 'Cincinnati, OH', salary: 'Any', exp: 1,
-    want: new Set(['Numbers/analysis', 'Large (1,000+)', 'Healthcare', 'Collaborative', 'Paid time off']),
+    cities: new Set(['Cincinnati', 'Chicago']), salary: 'Any', exp: 1,
+    want: new Set(['Numbers/analysis', 'Healthcare']),
     job: 0
   };
   // Real Cincinnati listings from listings.csv
@@ -642,14 +704,13 @@
       foot.innerHTML = next(`Next (${state.titles.size} selected)`, 1, true);
     },
     () => {
-      const cities = ['Cincinnati, OH', 'Chicago, IL', 'Charlotte, NC', 'Detroit, MI', 'Charleston, SC'];
-      body.innerHTML = '<h4>Your must-haves</h4><p class="hint">Jobs that miss these are left out.</p>' +
-        `<div class="field"><label for="m-city">City</label><select id="m-city">${cities.map(c => `<option${c === state.city ? ' selected' : ''}>${c}</option>`).join('')}</select></div>` +
-        '<div class="lock"><span>Work type</span><b>In person</b></div><div class="lock"><span>Schedule</span><b>Full time</b></div>' +
+      const cities = ['Cincinnati', 'Chicago', 'Charlotte', 'Detroit', 'Charleston', 'Remote'];
+      body.innerHTML = '<h4>Where do you want to work?</h4><p class="hint">Pick as many places as you like.</p>' +
+        '<div class="grp">Locations</div>' + chips(cities, state.cities) +
+        '<div class="lock"><span>Schedule</span><b>Full time</b></div>' +
         `<div class="field"><label for="m-sal">Minimum salary</label><select id="m-sal">${['Any', '$45,000', '$50,000', '$55,000', '$60,000', '$70,000'].map(s => `<option${s === state.salary ? ' selected' : ''}>${s}</option>`).join('')}</select></div>` +
         `<div class="field"><label for="m-exp">Max experience required: <span id="exp-out">${state.exp} year${state.exp === 1 ? '' : 's'}</span></label><input id="m-exp" type="range" min="0" max="1" step="1" value="${state.exp}"></div>`;
-      foot.innerHTML = next('Next', 2, true);
-      body.querySelector('#m-city').onchange = e => state.city = e.target.value;
+      foot.innerHTML = next('Show my jobs', 2, true);
       body.querySelector('#m-sal').onchange = e => state.salary = e.target.value;
       body.querySelector('#m-exp').oninput = e => {
         state.exp = +e.target.value;
@@ -657,12 +718,9 @@
       };
     },
     () => {
-      body.innerHTML = '<h4>What do you want?</h4><p class="hint">Tap one or more answers for each question.</p>' +
-        Object.entries(questions).map(([q, l]) => `<div class="grp">${esc(q)}</div>` + chips(l, state.want)).join('');
-      foot.innerHTML = next('Find my jobs', 3, true);
-    },
-    () => {
-      body.innerHTML = '<h4>Your matches</h4><p class="hint">Best fit first. Tap a job for details.</p>' +
+      body.innerHTML = '<h4>Your jobs</h4><p class="hint">Every entry-level match in your locations. Filters are optional; tap a job for details.</p>' +
+        '<details class="m-filters"' + (state.want.size ? ' open' : '') + '><summary>Filter by what you want' + (state.want.size ? ` (${state.want.size} on)` : '') + '</summary>' +
+        Object.entries(questions).map(([q, l]) => `<div class="grp">${esc(q)}</div>` + chips(l, state.want)).join('') + '</details>' +
         demoJobs.map((j, i) => `<button class="job" data-job="${i}">
           <span class="jt">${esc(j.t)}</span><span class="jc">${esc(j.co)} · Cincinnati, OH</span>
           <span class="tagrow"><span class="tag">Salary: ${esc(j.s)}</span><span class="tag${j.warn ? ' warn' : ''}">Exp: ${esc(j.e)}</span></span>
@@ -682,15 +740,15 @@
     current = n;
     screens[n]();
     body.scrollTop = 0;
-    stepLabel.textContent = `Step ${n + 1} of 5`;
-    progress.style.width = ((n + 1) * 20) + '%';
+    stepLabel.textContent = `Step ${n + 1} of 4`;
+    progress.style.width = ((n + 1) * 25) + '%';
     stepBtns.forEach((b, i) => b.setAttribute('aria-selected', i === n));
   }
 
   body.addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (chip) {
-      const set = current === 0 ? state.titles : state.want;
+      const set = current === 0 ? state.titles : current === 1 ? state.cities : state.want;
       const v = chip.dataset.val;
       set.has(v) ? set.delete(v) : set.add(v);
       chip.setAttribute('aria-pressed', set.has(v));
@@ -698,7 +756,7 @@
       return;
     }
     const job = e.target.closest('.job');
-    if (job) { state.job = +job.dataset.job; go(4); }
+    if (job) { state.job = +job.dataset.job; go(3); }
   });
   foot.addEventListener('click', e => {
     const b = e.target.closest('[data-go]');
@@ -708,7 +766,7 @@
   stepBtns.forEach((b, i) => b.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const n = (i + (e.key === 'ArrowDown' ? 1 : 4)) % 5;
+      const n = (i + (e.key === 'ArrowDown' ? 1 : 3)) % 4;
       stepBtns[n].focus(); go(n);
     }
   }));
@@ -716,25 +774,25 @@
 
   /* ---------- city explorer (real listings from listings.csv) ---------- */
   const cityData = {
-    'Cincinnati': { total: 19, jobs: [
+    'Cincinnati': { total: 21, jobs: [
       ['Entry-Level Financial Analyst - Revenue', 'Medpace', 'Not stated', '0–1', 1, 'https://www.linkedin.com/jobs/view/entry-level-financial-analyst-revenue-at-medpace-4456062230'],
       ['Marketing Associate - Marketing Technology & CRM', 'Medpace', 'Not stated', 'Not stated (internship/coursework)', null, 'https://www.linkedin.com/jobs/view/marketing-associate-marketing-technology-crm-at-medpace-4472578994'],
       ['Associate Operations Analyst', 'Global Payments Inc.', 'Not stated', 'Not stated', null, 'https://www.linkedin.com/jobs/view/associate-operations-analyst-at-global-payments-inc-4487053427'],
       ['Financial Analyst - Corporate FP&A', 'AtriCure, Inc.', 'Not stated', '2–3', 2, 'https://www.linkedin.com/jobs/view/financial-analyst-corporate-fp-a-at-atricure-inc-4458419844']
     ]},
-    'Chicago': { total: 18, jobs: [
+    'Chicago': { total: 23, jobs: [
       ['Business Analyst Associate', 'Medline', '$54,000–$81,000', 'None', 0, 'https://www.linkedin.com/jobs/view/business-analyst-associate-at-medline-4487489869'],
       ['Research Analyst, Global Modeling Unit', 'Ipsos', '$55,000–$70,000 (est.)', 'Not stated', null, 'https://www.linkedin.com/jobs/view/research-analyst-global-modeling-unit-at-ipsos-in-us-4460541096'],
       ['Associate, Events Marketing', 'KPMG US', 'Not stated', '1', 1, 'https://www.linkedin.com/jobs/view/associate-events-marketing-at-kpmg-us-4485737891'],
       ['Analyst, Category Development', 'Mark Anthony Group', '$70,000–$80,000', 'Not stated (1+ preferred)', null, 'https://www.linkedin.com/jobs/view/analyst-category-development-at-mark-anthony-group-4485358884']
     ]},
-    'Charlotte': { total: 18, jobs: [
+    'Charlotte': { total: 22, jobs: [
       ['Employee Benefits Associate Analyst', 'USI Insurance Services', '$60,000/year', 'Not stated', null, 'https://www.linkedin.com/jobs/view/employee-benefits-associate-analyst-january-2027-career-development-program-at-usi-insurance-services-4488196882'],
       ['Operations Analyst - Sanctions Screening', 'Bank of America', 'Not stated', '1', 1, 'https://www.linkedin.com/jobs/view/operations-analyst-sanctions-screening-center-of-excellence-at-bank-of-america-4489625369'],
       ['Fin Planning and Analysis Analyst', 'Coca-Cola Consolidated', 'Not stated', '1–3', 1, 'https://www.linkedin.com/jobs/view/fin-planning-and-analysis-analyst-at-coca-cola-consolidated-4486824126'],
       ['Marketing Project Coordinator', 'Husqvarna Group', 'Not stated', '1+', 1, 'https://www.linkedin.com/jobs/view/marketing-project-coordinator-at-husqvarna-group-4476453705']
     ]},
-    'Detroit': { total: 18, jobs: [
+    'Detroit': { total: 19, jobs: [
       ['Marketing Coordinator - Go-To-Market', 'Plante Moran', 'Not stated for MI', '1 (internships count)', 1, 'https://www.linkedin.com/jobs/view/marketing-coordinator-go-to-market-at-plante-moran-4475703353'],
       ['2027 Business Technology Advisory Consultant', 'Plante Moran', 'Not stated per year', 'Not stated', null, 'https://www.linkedin.com/jobs/view/2027-business-technology-advisory-entry-level-consultant-at-plante-moran-4469987247'],
       ['Contract & Gas Management Analyst I', 'DT Midstream', 'Not stated', 'Not stated', null, 'https://www.linkedin.com/jobs/view/contract-gas-management-analyst-i-detroit-mi-at-dt-midstream-4469911139'],
@@ -782,6 +840,16 @@
   }
   filterEl.addEventListener('change', renderCity);
   renderCity();
+})();
+</script>
+
+<script>
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els = document.querySelectorAll('main section:not(.hero) .wrap > *');
+  els.forEach((el) => el.classList.add('reveal'));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+  els.forEach((el) => io.observe(el));
 })();
 </script>
 </body>
