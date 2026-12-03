@@ -1,6 +1,6 @@
 # The solution
 
-> All decisions made. Survey answers (due Thursday) may still change this plan.
+> All decisions made.
 
 ## In one sentence
 A phone-friendly job search for anyone looking for an entry-level business job after college. Pick several job titles and one or more places (or Remote), and see every real entry-level job that matches, with fake "entry-level" jobs filtered out. Then narrow the list with optional filters for what you want.

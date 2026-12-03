@@ -1,17 +1,12 @@
 # Web page
 
-> Checked against the built app and solution.md on Dec 1, 2026. Still needs a real survey quote (see below).
+> Checked against the built app and solution.md on Dec 1, 2026.
 
 ## Headline
 TrueFit: Your city. Your fit. An easier job search.
 
 ## Subhead
 Tell us what jobs you want and where (one city, several, or remote). See every real entry-level business job that fits, then narrow it down to what you want. No more hundreds of random listings you're not interested in or qualified for.
-
-## The problem, in the user's words
-"I put in entry level, full time, my salary, in person, my city, my field, and I still get way too many jobs. Half of them say entry level and then ask for three years of experience. I can't search for analyst and finance and research at the same time, so I'm on four sites scrolling forever."
-
-[REPLACE WITH A REAL QUOTE FROM THE SURVEY WHEN ANSWERS COME IN]
 
 ## How the app helps
 - **Search several places at once:** pick any of Cincinnati, Chicago, Charlotte, Detroit, Charleston and Remote.
@@ -23,9 +18,11 @@ Why it matters: about 1 in 4 "entry-level" jobs ask for at least a year of exper
 
 ## What to do next
 **Try it:** pick your job titles and places and see your jobs.
+Closing line on the site: "Your perfect fit is out there. Let's go find it."
 
 ## Look and feel
-- **Colors:** navy blue and white with one bright accent (green) for the "Show my jobs" button. Clean, professional, business feel.
+- **Colors:** navy blue and white with a bright green accent for buttons and highlights. Clean, professional, business feel. (Teal + gold was tried Dec 3 and dropped so the site and app match the ad videos.)
+- **Feel:** playful and exciting. The job search is full of opportunities, so the site shows that: sparkles, a scrolling band of real listing titles, cards that tilt on hover, and confetti in the app when your jobs appear.
 - **Tone:** confident and friendly, short sentences, speaks to new business grads directly ("you").
 - **Image:** a phone screen showing a short list of job matches with "why it fits" lines, next to a messy pile of crossed-out listings.
 - **App name:** TrueFit

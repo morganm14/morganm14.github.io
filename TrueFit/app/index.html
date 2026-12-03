@@ -7,7 +7,7 @@
 <meta name="description" content="TrueFit: pick your job titles and locations, see every real entry-level business job that matches, then filter by what you want.">
 <meta name="theme-color" content="#061634">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b2a5b'/%3E%3Cpath d='M24 9c-6.6 0-12 5.2-12 11.7C12 29.4 24 40 24 40s12-10.6 12-19.3C36 14.2 30.6 9 24 9z' fill='%23fff'/%3E%3Cpath d='M18.5 21l4 4 7.5-8' fill='none' stroke='%2316a34a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   /* Same palette and type as the TrueFit website */
@@ -48,7 +48,7 @@
   .fitcard a { color: var(--navy-2); font-weight: 800; }
   .demo-tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--warn-soft); color: var(--warn); border-radius: 6px; padding: 2px 7px; vertical-align: middle; }
   .words { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .words span { background: #fff; border: 1px solid #bfe3cb; color: #14532d; border-radius: 999px; padding: 2px 9px; font-size: .8rem; font-weight: 700; }
+  .words span { background: #fff; border: 1px solid #bbf7d0; color: #14532d; border-radius: 999px; padding: 2px 9px; font-size: .8rem; font-weight: 700; }
 
   /* Resume coach */
   .drop { display: block; border: 2px dashed #b6c2d6; border-radius: var(--radius); padding: 22px 16px; text-align: center; background: var(--bg-alt); cursor: pointer; }
@@ -193,66 +193,95 @@
   .foot { text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 24px; }
   .foot a { color: var(--navy-2); }
 
-  /* ================= Bold look (Dec 2026 refresh) ================= */
-  :root { --deep: #061634; --neon: #22c55e; --cyan: #22d3ee; --grad: linear-gradient(135deg, #22c55e 0%, #10b981 45%, #0ea5e9 100%); }
+  /* ================= Navy + green, playful (Dec 2026) ================= */
+  :root { --deep: #061634; --gold: #16a34a; --gold-2: #4ade80; --mint: #7dd3fc;
+    --grad: linear-gradient(135deg, #22c55e 0%, #10b981 45%, #0ea5e9 100%);
+    --tgrad: linear-gradient(135deg, #22c55e 0%, #10b981 45%, #0ea5e9 100%);
+    --num: linear-gradient(135deg, #0b2a5b 0%, #0ea5e9 100%);
+    --display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif; }
   body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  html, body { background: radial-gradient(1200px 700px at 10% -10%, #1d4ed8 0%, transparent 55%), radial-gradient(900px 600px at 110% 20%, #059669 0%, transparent 50%), var(--deep); background-attachment: fixed; }
+  h1, .brand, .bigcount b, .stats b { font-family: var(--display); }
+  ::selection { background: #bbf7d0; color: #061634; }
+  html, body { background: radial-gradient(1200px 700px at 10% -10%, #15803d 0%, transparent 55%), radial-gradient(900px 600px at 110% 20%, rgba(16,185,129,.55) 0%, transparent 50%), var(--deep); background-attachment: fixed; }
   @media (min-width: 600px) { .app { margin: 28px auto; min-height: calc(100vh - 56px); border-radius: 28px; overflow: clip; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); } }
-  .foot { color: #a9b8d6; } .foot a { color: #7dd3fc; }
+  .foot { color: #a9bbdc; } .foot a { color: #86efac; }
   .top { background: linear-gradient(135deg, #0b2a5b, #061634 70%); border-bottom: 0; color: #fff; }
   .brand { color: #fff; } .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .brand svg { filter: drop-shadow(0 0 10px rgba(34,197,94,.55)); }
-  .top-link { color: #cfe0ff; }
-  .coach-link { background: rgba(34,197,94,.16); color: #86efac; box-shadow: inset 0 0 0 1px rgba(134,239,172,.35); }
-  .coach-link[aria-current="page"] { background: var(--grad); color: #fff; }
+  .brand svg { filter: drop-shadow(0 0 10px rgba(34,197,94,.5)); transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .brand:hover svg { transform: rotate(-10deg) scale(1.08); }
+  .top-link { color: #dbe7ff; }
+  .coach-link { background: rgba(34,197,94,.15); color: #86efac; box-shadow: inset 0 0 0 1px rgba(34,197,94,.35); }
+  .coach-link[aria-current="page"] { background: var(--grad); color: #061634; }
   .stepper button { color: #9fb2d6; }
   .stepper i { background: rgba(255,255,255,.14); }
-  .stepper .done i, .stepper .now i { background: var(--grad); box-shadow: 0 0 12px rgba(34,197,94,.6); }
+  .stepper .done i, .stepper .now i { background: var(--grad); box-shadow: 0 0 12px rgba(34,197,94,.55); }
   .stepper em { background: rgba(255,255,255,.14); color: #fff; }
-  .stepper .done em, .stepper .now em { background: var(--grad); }
+  .stepper .done em, .stepper .now em { background: var(--grad); color: #061634; }
   .stepper .now span { color: #fff; }
-  h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -.025em; }
+  h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; }
   h2 { color: #64748b; }
-  .hero { position: relative; overflow: hidden; margin: -20px -16px 18px; padding: 26px 20px 22px; color: #fff; background: radial-gradient(500px 220px at 100% 0%, rgba(34,211,238,.35), transparent 60%), radial-gradient(420px 260px at 0% 100%, rgba(34,197,94,.4), transparent 60%), linear-gradient(135deg, #0b2a5b, #071d44); }
-  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(to bottom, #000, transparent); pointer-events: none; }
-  .hero .eyebrow { font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #86efac; margin: 0 0 6px; }
-  .hero h1 { color: #fff; font-size: 2.05rem; margin: 0 0 8px; }
+
+  .hero { position: relative; overflow: hidden; margin: -20px -16px 18px; padding: 26px 20px 24px; color: #fff; background: radial-gradient(500px 240px at 100% 0%, rgba(16,185,129,.4), transparent 60%), radial-gradient(420px 260px at 0% 100%, rgba(29,78,216,.5), transparent 60%), linear-gradient(135deg, #0b2a5b, #061634); }
+  .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.2px); background-size: 18px 18px; mask-image: linear-gradient(to bottom, #000, transparent); -webkit-mask-image: linear-gradient(to bottom, #000, transparent); pointer-events: none; }
+  .hero .eyebrow { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #061634; background: var(--grad); padding: 4px 11px; border-radius: 999px; transform: rotate(-2.5deg); margin: 0 0 10px; box-shadow: 0 6px 16px rgba(16,185,129,.35); }
+  .hero h1 { color: #fff; font-size: 2.3rem; line-height: 1.05; margin: 0 0 8px; }
   .hero h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero p { margin: 0; color: #cfe0ff; font-size: .98rem; }
+  .hero p { margin: 0; color: #cfe0ff; font-size: .98rem; position: relative; z-index: 1; }
+  .spark { position: absolute; color: var(--gold-2); pointer-events: none; line-height: 1; animation: twinkle 3.2s ease-in-out infinite; text-shadow: 0 0 14px rgba(34,197,94,.7); z-index: 1; }
+  .spark.m { color: var(--mint); text-shadow: 0 0 14px rgba(14,165,233,.7); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
-  .stats div { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 8px 12px; backdrop-filter: blur(6px); }
-  .stats b { display: block; font-size: 1.25rem; line-height: 1.1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stats div { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 8px 12px; backdrop-filter: blur(6px); transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .stats div:hover { transform: translateY(-2px) rotate(-2deg); }
+  .stats b { display: block; font-size: 1.35rem; line-height: 1.1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .stats small { display: block; color: #cfe0ff; font-size: .72rem; font-weight: 700; line-height: 1.25; }
   .grp-ico { font-size: 1rem; margin-right: 4px; }
-  .row { border-radius: 14px; transition: transform .15s, box-shadow .15s, border-color .15s; }
-  .row:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11,42,91,.08); }
-  .row[aria-checked="true"] { background: linear-gradient(135deg, #ecfdf3, #e0f7fa); border-color: transparent; box-shadow: 0 0 0 2px #22c55e, 0 10px 24px rgba(34,197,94,.18); }
-  .row[aria-checked="true"] .box { background: var(--grad); border-color: transparent; animation: pop .25s ease-out; }
+
+  .row { border-radius: 16px; transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .15s, border-color .15s; }
+  .row:hover:not(:disabled) { transform: translateY(-2px); border-color: #22c55e; box-shadow: 0 8px 20px rgba(11,42,91,.08); }
+  .row[aria-checked="true"] { background: linear-gradient(135deg, #e0f2fe, #ecfdf3); border-color: transparent; box-shadow: 0 0 0 2px #22c55e, 0 10px 24px rgba(29,78,216,.16); }
+  .row[aria-checked="true"] .box { background: var(--tgrad); border-color: transparent; animation: pop .3s cubic-bezier(.3,1.6,.5,1); }
   .row .ico { font-size: 1.2rem; flex: none; }
-  .chip { transition: transform .12s, box-shadow .15s; }
-  .chip[aria-pressed="true"] { background: var(--grad); border-color: transparent; box-shadow: 0 6px 16px rgba(16,185,129,.35); animation: pop .22s ease-out; }
-  .btn { transition: transform .12s, box-shadow .15s, filter .15s; }
-  .btn-green { background: var(--grad); box-shadow: 0 10px 24px rgba(16,185,129,.35); }
-  .btn-green:hover { background: var(--grad); filter: brightness(1.06); transform: translateY(-1px); }
-  .btn-green:disabled { background: #c3cbd6; box-shadow: none; }
+  .chip { transition: transform .15s cubic-bezier(.3,1.6,.5,1), box-shadow .15s; }
+  .chip:hover:not(:disabled) { border-color: #22c55e; transform: translateY(-1px); }
+  .chip[aria-pressed="true"] { background: var(--tgrad); border-color: transparent; box-shadow: 0 6px 16px rgba(29,78,216,.35); animation: pop .3s cubic-bezier(.3,1.6,.5,1); }
+  .seg button[aria-checked="true"] { background: var(--tgrad); }
+  .btn { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .15s, filter .15s; }
+  .btn-green { background: var(--grad); color: #fff; box-shadow: 0 10px 24px rgba(16,185,129,.35), inset 0 -3px 0 rgba(6,22,52,.16); }
+  .btn-green:hover { background: var(--grad); filter: brightness(1.05); transform: translateY(-2px) rotate(-1deg); }
+  .btn-green:active { transform: scale(.97); }
+  .btn-green:disabled { background: #c3cbd6; color: #64748b; box-shadow: none; transform: none; }
   .bar { box-shadow: 0 -10px 30px rgba(11,42,91,.08); }
-  .bar .live b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.05rem; }
+  .bar .live b { color: #15803d; font-size: 1.05rem; }
   .bigcount { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 10px; }
-  .bigcount b { font-size: 3.2rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bigcount b { font-size: 3.4rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; background: var(--num); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .bigcount span { color: var(--navy); font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+  .yay { display: inline-block; margin: 0 0 6px; font-size: .8rem; font-weight: 800; color: #061634; background: var(--grad); padding: 4px 11px; border-radius: 999px; transform: rotate(-2deg); animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
   .filters { border: 0; background: linear-gradient(135deg, #f0f9ff, #f0fdf4); box-shadow: inset 0 0 0 1.5px #cdeee0; border-radius: 18px; }
-  .filters > summary::before { content: "⚡ "; }
-  .job { border-radius: 18px; border-color: #e3e9f3; transition: transform .15s, box-shadow .2s; overflow: hidden; padding-left: 20px; }
-  .job::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--k, var(--grad)); }
-  .job:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(11,42,91,.12); }
-  .job .rank { background: var(--grad); box-shadow: 0 4px 12px rgba(16,185,129,.4); }
-  .why { background: linear-gradient(135deg, #ecfdf3, #ecfeff); }
-  .jobs li { animation: rise .45s ease-out both; }
+  .filters > summary::before { content: "✨ "; }
+  .filters .fcount { background: #15803d; }
+  .job { border-radius: 18px; border-color: #e3e9f3; transition: transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .2s; overflow: hidden; padding-left: 20px; }
+  .job::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--k, var(--tgrad)); }
+  .job:hover { transform: translateY(-3px) rotate(-.5deg); border-color: var(--gold); box-shadow: 0 16px 34px rgba(11,42,91,.12); }
+  .jobs li:nth-child(even) .job:hover { transform: translateY(-3px) rotate(.5deg); }
+  .job .rank { background: var(--grad); color: #061634; box-shadow: 0 4px 12px rgba(16,185,129,.4); }
+  .why { background: #e7f6ec; color: #14532d; }
+  .why b { color: #15803d; }
+  .more { color: #15803d; }
+  .jobs li { animation: rise .5s cubic-bezier(.3,1.3,.5,1) both; }
   .jobs li:nth-child(2) { animation-delay: .05s } .jobs li:nth-child(3) { animation-delay: .1s } .jobs li:nth-child(4) { animation-delay: .15s } .jobs li:nth-child(5) { animation-delay: .2s } .jobs li:nth-child(n+6) { animation-delay: .25s }
   main.enter > * { animation: rise .4s ease-out both; }
-  .fitcard { border: 0; background: linear-gradient(135deg, #ecfdf3, #ecfeff); box-shadow: inset 0 0 0 1.5px #86efac; }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .fitcard { border: 0; background: linear-gradient(135deg, #ecfdf3, #f0f9ff); box-shadow: inset 0 0 0 1.5px #86efac; }
+  .fitcard h3 { color: #15803d; }
+  .checks li { background: #e7f6ec; }
+  .checks li::before { color: #15803d; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+  .confetti i { position: absolute; top: -16px; width: 8px; height: 14px; border-radius: 2px; animation: fall var(--d, 1.6s) cubic-bezier(.25,.6,.45,1) var(--w, 0s) forwards; }
+  .confetti i.c { border-radius: 50%; width: 9px; height: 9px; }
+  @keyframes fall { to { transform: translate(var(--x, 0), 105vh) rotate(var(--r, 360deg)); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  @keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+  .yay { transform-origin: left center; }
 </style>
 </head>
 <body>
@@ -415,7 +444,7 @@
   const screens = {
     titles() {
       const fakeOut = L.filter((l) => l.expMin !== null && l.expMin > 1).length;
-      main.innerHTML = `<div class="hero"><p class="eyebrow">Entry-level business jobs</p><h1>Find your <span>true fit.</span></h1><p>Real jobs, hand-picked. Fake "entry-level" jobs filtered out.</p>
+      main.innerHTML = `<div class="hero"><span class="spark" aria-hidden="true" style="right:8%;top:14%;font-size:20px">✦</span><span class="spark m" aria-hidden="true" style="right:26%;top:34%;font-size:12px;animation-delay:.9s">✦</span><span class="spark" aria-hidden="true" style="right:5%;top:52%;font-size:14px;animation-delay:1.7s">✦</span><p class="eyebrow">✦ Entry-level business jobs</p><h1>Find your <span>true fit.</span></h1><p>Real jobs, hand-picked. Fake "entry-level" jobs filtered out.</p>
           <div class="stats"><div><b>${L.length}</b><small>real jobs</small></div><div><b>${CITIES.length}</b><small>cities + remote</small></div><div><b>${fakeOut}</b><small>fake entry-level caught</small></div></div></div>` +
         '<h1 style="font-size:1.35rem">What jobs are you open to?</h1><p class="hint">Pick as many as you like. TrueFit searches them all at once.</p>' +
         TITLE_GROUPS.map(([g, list]) => `<h2><span class="grp-ico" aria-hidden="true">${GROUP_ICON[g]}</span>${esc(g)}</h2><div class="rows" role="group" aria-label="${esc(g)}">` + list.map((t) => {
@@ -683,6 +712,26 @@
 
   // ---------- navigation: each screen has its own address, so the phone's back button works ----------
   function go(route) { location.hash = route; }
+  let lastRoute = '';
+  // A burst of confetti and a count-up the moment your jobs appear (skipped if the device asks for less motion).
+  function celebrate() {
+    const big = main.querySelector('.bigcount b');
+    if (!big || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const yay = document.createElement('p'); yay.className = 'yay'; yay.textContent = '🎉 We found your jobs!';
+    main.querySelector('h1').after(yay);
+    const n = +big.textContent, t0 = performance.now();
+    const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 900)); big.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    big.textContent = '0'; requestAnimationFrame(step);
+    setTimeout(() => { if (big.isConnected) big.textContent = n; }, 1200);   // always land on the real number
+    const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+    const cols = ['#22c55e', '#4ade80', '#10b981', '#0ea5e9', '#7dd3fc', '#1d4ed8', '#facc15'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('i'); if (i % 3 === 0) c.className = 'c';
+      c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--x:${(Math.random() - .5) * 240}px;--r:${(Math.random() * 2 - 1) * 720}deg;--d:${1.3 + Math.random() * 1.1}s;--w:${Math.random() * .35}s`;
+      box.appendChild(c);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 3000);
+  }
   function render() {
     let [route, arg] = location.hash.replace(/^#/, '').split('/');
     if (route === 'want') route = 'results';    // old link: "what you want" is now filters on the results page
@@ -694,6 +743,8 @@
     if (location.hash.replace(/^#/, '').split('/')[0] !== route) { history.replaceState(null, '', '#' + route); }
     main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
     screens[route](arg);
+    if (route === 'results' && lastRoute === 'must') celebrate();
+    lastRoute = route;
     drawStepper(route);
     if (['titles', 'must'].includes(route)) liveCount(); else live.textContent = '';
     document.getElementById('start-over').hidden = route === 'coach' || (route === 'titles' && !S.titles.length);

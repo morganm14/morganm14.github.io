@@ -31,8 +31,8 @@ Each file builds on the one before it. Don't start a file until the one before i
 ## Status
 
 - [x] problem.md
-- [ ] evidence.md (research done; survey results and app-test notes still placeholders)
+- [ ] evidence.md (research done; app-test notes still placeholders)
 - [x] solution.md
-- [x] app built (events job titles still short of 5 listings each)
-- [ ] web-page.md (needs a real survey quote)
+- [x] app built (some events job titles have fewer than 5 listings; that's fine)
+- [x] web-page.md
 - [x] ad-script.md

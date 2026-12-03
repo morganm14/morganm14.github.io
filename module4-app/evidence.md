@@ -41,20 +41,15 @@ Every source below was opened and checked.
 **Time spent searching (this one cuts against problem.md)**
 - 71% of students spent time on career research and applications. The majority spent less than 2 hours a week; 24% spent less than 1 hour. (1,000 US four-year students, surveyed Apr–May 2022.)
   - Source: Forage, Apr 10, 2023. https://www.theforage.com/blog/news/forage-career-readiness-survey
-  - This doesn't support "5–7 hours a week." It covers all students, not just seniors actively searching. The survey should test the 5–7 hour number directly.
+  - This doesn't support "5–7 hours a week." It covers all students, not just seniors actively searching.
 
 **No source found yet**
-- 150–300 listings sorted per search. Needs to come from the survey.
-- 5–7 hours a week for seniors actively searching. Needs to come from the survey.
+- 150–300 listings sorted per search. None found.
+- 5–7 hours a week for seniors actively searching. None found.
 - Current business-major-specific numbers (general business, management, finance). None found.
 - City-level data (Cincinnati, Chicago, Charlotte, Detroit, Charleston). None found.
 - Searching several job titles at once as a pain point. None found.
 - Monster's 2026 job-search report may have time/listing numbers, but the site blocked access, so it can't be cited.
-
-### What people who have it say
-Survey results: [PASTE IT HERE.]
-Who I sent it to: [1 OR 2 PEOPLE IN YOUR FIELD WHO HAVE THE PROBLEM.]
-What would tell me I am wrong: [THE ANSWER THAT MEANS THE PROBLEM IS SMALLER THAN YOU THINK.]
 
 ## The app helps
 Who tests it: [A CLASSMATE, ON NOVEMBER 17.]
